@@ -68,3 +68,24 @@ python -m http.server 8080
 ```
 ثم فتح الرابط التالي في المتصفح:
 `http://localhost:8080/`
+
+---
+
+## 💳 ربط بوابة الدفع الإلكتروني (MEPS / PayTabs Jordan) على Vercel
+
+الموقع مربوط ببوابة الدفع الإلكتروني **MEPS Jordan** لكلا مساري الطلب المباشر والاشتراكات عبر دوال خادم آمنة في مجلد `api/`:
+- `api/meps-create.mjs` — التحقق من أسعار المنيو والاشتراكات على الخادم وإنشاء جلسة الدفع (`https://secure-jordan.paytabs.com/payment/request`).
+- `api/meps-return.mjs` — استقبال إعادة التوجيه (`POST`) من MEPS وتحويلها بأمان إلى `payment-result.html`.
+- `api/meps-verify.mjs` — التحقق الفعلي من حالة العملية عبر `/payment/query`.
+- `api/meps-callback.mjs` — استقبال إشعارات الخادم (`IPN`) والتحقق من توقيع `HMAC-SHA256`.
+
+### متغيرات البيئة المطلوبة في Vercel (Environment Variables)
+أضف المتغيرات التالية داخل إعدادات المشروع في **Vercel Dashboard → Settings → Environment Variables** (ولا تضع الـ Server Key في الكود أبداً):
+- `MEPS_PROFILE_ID` = `188509`
+- `MEPS_SERVER_KEY` = مفتاح الخادم (Standard Server Key) من لوحة MEPS
+- `MEPS_API_BASE` = `https://secure-jordan.paytabs.com`
+
+### الاختبارات
+```bash
+npm test
+```

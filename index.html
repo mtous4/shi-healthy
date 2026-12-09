@@ -3,52 +3,45 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>شِ هيلثي | Shi Healthy - اشتراكات وجبات صحية في الأردن</title>
-  <meta name="description" content="وجبات صحية، زاكية ومتنوعة محسوبة بالسعرات والماكروز في الأردن. شِ هيلثي توفر لك اشتراكات شهرية وأسبوعية تريحك من التفكير اليومي في الأكل. Healthy? اه. حرمان؟ لا.">
+  <title>شِ هيلثي | Shi Healthy - المنيو والطلب المباشر واشتراكات الوجبات الصحية</title>
+  <meta name="description" content="اطلب وجبتك الصحية مباشرة من منيو شِ هيلثي (346+ صنف بأحجام وسط وكبير) أو اشترك بباقات الوجبات الشهرية والأسبوعية في عمّان. Healthy? اه. حرمان؟ لا.">
   <meta name="theme-color" content="#123D32">
-  <meta property="og:title" content="شِ هيلثي | Shi Healthy - اشتراكات وجبات صحية في عمّان">
-  <meta property="og:description" content="أكلك الصحي جاهز وإنت عليك تختار. وجبات صحية، زاكية ومتنوعة، محسوبة بالسعرات والماكروز. شفا بدران، شارع العرب.">
+  <meta property="og:title" content="شِ هيلثي | Shi Healthy - اطلب وجبتك أو ابدأ اشتراكك في عمّان">
+  <meta property="og:description" content="منيو متكامل بأسعار واضحة بالدينار الأردني وأحجام متنوعة، مع توصيل سريع لعمّان من شفا بدران.">
   <meta property="og:image" content="assets/images/hero_dish.jpg">
   <meta property="og:type" content="website">
 
-  <!-- Google Fonts: IBM Plex Sans Arabic & Tajawal -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700;800&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="index.css">
   <link rel="icon" type="image/png" href="assets/images/shi_healthy_logo.png">
 </head>
 <body>
 
-  <!-- ==========================================================================
-       Sticky Header Navigation
-       ========================================================================== -->
+  <!-- Sticky Header Navigation -->
   <header class="site-header" id="site-header">
     <div class="container navbar">
-      <!-- Right: Brand Logo & Title -->
       <a href="index.html" class="nav-brand" id="brand-logo-link" aria-label="شِ هيلثي الرئيسية">
-        <img src="assets/images/shi_healthy_logo.png" alt="شعار شِ هيلثي" class="nav-logo-img" width="50" height="50">
+        <img src="assets/images/shi_healthy_logo.png" alt="شعار شِ هيلثي" class="nav-logo-img" width="46" height="46">
         <div class="nav-brand-text">
           <span class="brand-arabic">شِ هيلثي</span>
           <span class="brand-english">Shi Healthy</span>
         </div>
       </a>
 
-      <!-- Center: Navigation Links -->
       <nav class="desktop-nav" aria-label="القائمة الرئيسية">
         <ul class="nav-links">
           <li><a href="index.html" class="active" id="nav-link-home">الرئيسية</a></li>
+          <li><a href="meals.html" id="nav-link-meals">المنيو والطلب <span class="nav-pill-tag">اطلب</span></a></li>
           <li><a href="subscriptions.html" id="nav-link-subs">الاشتراكات</a></li>
-          <li><a href="meals.html" id="nav-link-meals">وجباتنا</a></li>
           <li><a href="why-us.html" id="nav-link-why">ليش شِ هيلثي؟</a></li>
-          <li><a href="how-it-works.html" id="nav-link-how">كيف بنشتغل؟</a></li>
-          <li><a href="reviews-faq.html" id="nav-link-reviews">آراء العملاء والأسئلة</a></li>
+          <li><a href="how-it-works.html" id="nav-link-how">التوصيل والخطوات</a></li>
+          <li><a href="reviews-faq.html" id="nav-link-reviews">الآراء والأسئلة</a></li>
         </ul>
       </nav>
 
-      <!-- Left: Contact & Primary CTA -->
-      <!-- Left: Contact & Primary CTA (Desktop) -->
       <div class="nav-actions">
         <a href="tel:0770071023" class="nav-phone" title="اتصل بنا مباشرة" id="header-phone-link">
           <span class="nav-phone-icon">
@@ -56,18 +49,26 @@
           </span>
           <span>0770071023</span>
         </a>
-        <button class="btn btn-primary btn-sm trigger-subscription-flow" data-plan-id="plan-m-2" id="header-cta-btn">
+        <button type="button" class="nav-cart-btn js-open-cart" id="header-cart-btn" aria-label="سلة الطلبات">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+          <span class="js-cart-subtotal">السلة</span>
+          <span class="cart-badge-count js-cart-count">0</span>
+        </button>
+        <button type="button" class="btn btn-primary btn-sm trigger-subscription-flow" data-plan-id="plan-m-2" id="header-cta-btn">
           ابدأ اشتراكك
         </button>
       </div>
 
-      <!-- Mobile Top Actions: Quick WhatsApp + Hamburger Button -->
       <div class="mobile-header-actions">
+        <button type="button" class="mobile-cart-trigger js-open-cart" id="mobile-cart-btn" aria-label="سلة الطلبات">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+          <span class="cart-badge-count js-cart-count">0</span>
+        </button>
         <a href="https://wa.me/962770071023?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%B4%D9%90%20%D9%87%D9%8A%D9%84%D8%AB%D9%8A" class="mobile-quick-wa" aria-label="تواصل واتساب" target="_blank" rel="noopener">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.16 12.04 20.16C10.61 20.16 9.22 19.78 8.01 19.07L7.72 18.9L4.62 19.71L5.45 16.69L5.26 16.38C4.47 15.13 4.05 13.54 4.05 11.91C4.05 7.37 7.75 3.67 12.05 3.67ZM8.84 7.33C8.65 7.33 8.35 7.4 8.1 7.67C7.85 7.94 7.15 8.6 7.15 9.94C7.15 11.28 8.13 12.57 8.27 12.75C8.41 12.94 10.19 15.69 12.92 16.86C15.18 17.84 15.65 17.64 16.14 17.6C16.64 17.55 17.75 16.94 17.98 16.3C18.21 15.65 18.21 15.1 18.14 14.98C18.07 14.87 17.88 14.8 17.6 14.66C17.32 14.52 15.96 13.85 15.71 13.76C15.45 13.67 15.27 13.62 15.08 13.9C14.9 14.18 14.38 14.8 14.22 14.98C14.06 15.17 13.9 15.19 13.62 15.05C13.35 14.91 12.45 14.61 11.39 13.67C10.57 12.94 10.01 12.03 9.87 11.79C9.73 11.54 9.85 11.41 9.99 11.27C10.12 11.14 10.27 10.94 10.41 10.78C10.55 10.62 10.6 10.5 10.69 10.32C10.78 10.13 10.74 9.97 10.67 9.83C10.6 9.69 10.05 8.34 9.82 7.78C9.6 7.24 9.37 7.31 9.2 7.31L8.84 7.33Z"/></svg>
         </a>
         <button class="hamburger-btn" id="hamburger-menu-btn" aria-label="فتح القائمة">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <line x1="3" y1="12" x2="21" y2="12"></line>
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <line x1="3" y1="18" x2="21" y2="18"></line>
@@ -77,7 +78,7 @@
     </div>
   </header>
 
-  <!-- Mobile Drawer Menu (Native App Style) -->
+  <!-- Mobile Drawer Menu -->
   <div class="mobile-nav" id="mobile-drawer-nav" aria-hidden="true">
     <div class="mobile-nav-panel">
       <div class="mobile-nav-header">
@@ -88,119 +89,42 @@
             <span class="brand-english">Shi Healthy</span>
           </div>
         </a>
-        <button class="mobile-close-btn" id="mobile-drawer-close" aria-label="إغلاق القائمة">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
+        <button class="mobile-close-btn" id="mobile-drawer-close" aria-label="إغلاق القائمة">✕</button>
       </div>
 
       <div class="mobile-nav-tagline">
         <span class="mobile-nav-tagline-dot"></span>
-        <span>وجبات صحية طازجة ومحسوبة يومياً في عمّان</span>
+        <span>منيو مباشر + اشتراكات صحية يومية في عمّان</span>
       </div>
 
       <ul class="mobile-links">
-        <li>
-          <a href="index.html" class="active">
-            <span class="mobile-link-inner">
-              <span class="mobile-link-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-              </span>
-              <span>الرئيسية</span>
-            </span>
-            <span class="mobile-link-arrow">‹</span>
-          </a>
-        </li>
-        <li>
-          <a href="subscriptions.html">
-            <span class="mobile-link-inner">
-              <span class="mobile-link-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-              </span>
-              <span>باقات الاشتراكات والأسعار</span>
-            </span>
-            <span class="mobile-link-arrow">‹</span>
-          </a>
-        </li>
-        <li>
-          <a href="meals.html">
-            <span class="mobile-link-inner">
-              <span class="mobile-link-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2v6a3 3 0 0 1-3 3 3 3 0 0 1-3-3V2"></path><path d="M15 11v11"></path><path d="M6 2v10a3 3 0 0 0 3 3h1v7"></path><path d="M9 2a3 3 0 0 0-3 3v4"></path></svg>
-              </span>
-              <span>قائمة الوجبات (المنيو)</span>
-            </span>
-            <span class="mobile-link-arrow">‹</span>
-          </a>
-        </li>
-        <li>
-          <a href="why-us.html">
-            <span class="mobile-link-inner">
-              <span class="mobile-link-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
-              </span>
-              <span>ليش شِ هيلثي؟ والأهداف</span>
-            </span>
-            <span class="mobile-link-arrow">‹</span>
-          </a>
-        </li>
-        <li>
-          <a href="how-it-works.html">
-            <span class="mobile-link-inner">
-              <span class="mobile-link-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-              </span>
-              <span>كيف بنشتغل والتوصيل</span>
-            </span>
-            <span class="mobile-link-arrow">‹</span>
-          </a>
-        </li>
-        <li>
-          <a href="reviews-faq.html">
-            <span class="mobile-link-inner">
-              <span class="mobile-link-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-              </span>
-              <span>آراء العملاء والأسئلة الشائعة</span>
-            </span>
-            <span class="mobile-link-arrow">‹</span>
-          </a>
-        </li>
+        <li><a href="index.html" class="active"><span class="mobile-link-inner"><span class="mobile-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span><span>الرئيسية</span></span><span class="mobile-link-arrow">‹</span></a></li>
+        <li><a href="meals.html"><span class="mobile-link-inner"><span class="mobile-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2v6a3 3 0 0 1-3 3 3 3 0 0 1-3-3V2"></path><path d="M15 11v11"></path><path d="M6 2v10a3 3 0 0 0 3 3h1v7"></path><path d="M9 2a3 3 0 0 0-3 3v4"></path></svg></span><span>المنيو الكامل والطلب (346 صنف)</span></span><span class="mobile-link-arrow">‹</span></a></li>
+        <li><a href="subscriptions.html"><span class="mobile-link-inner"><span class="mobile-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span><span>باقات الاشتراكات والأسعار</span></span><span class="mobile-link-arrow">‹</span></a></li>
+        <li><a href="why-us.html"><span class="mobile-link-inner"><span class="mobile-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg></span><span>ليش شِ هيلثي؟ والأهداف</span></span><span class="mobile-link-arrow">‹</span></a></li>
+        <li><a href="how-it-works.html"><span class="mobile-link-inner"><span class="mobile-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></span><span>كيف بنشتغل والتوصيل</span></span><span class="mobile-link-arrow">‹</span></a></li>
+        <li><a href="reviews-faq.html"><span class="mobile-link-inner"><span class="mobile-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span><span>آراء العملاء والأسئلة الشائعة</span></span><span class="mobile-link-arrow">‹</span></a></li>
       </ul>
 
       <div class="mobile-nav-footer">
-        <button class="btn btn-primary trigger-subscription-flow" data-plan-id="plan-m-2">
-          ابدأ اشتراكك الآن
-        </button>
-        <a href="https://wa.me/962770071023?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%B4%D9%90%20%D9%87%D9%8A%D9%84%D8%AB%D9%8A%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%D8%A7%D8%AA" target="_blank" rel="noopener" class="btn btn-lime">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.16 12.04 20.16C10.61 20.16 9.22 19.78 8.01 19.07L7.72 18.9L4.62 19.71L5.45 16.69L5.26 16.38C4.47 15.13 4.05 13.54 4.05 11.91C4.05 7.37 7.75 3.67 12.05 3.67ZM8.84 7.33C8.65 7.33 8.35 7.4 8.1 7.67C7.85 7.94 7.15 8.6 7.15 9.94C7.15 11.28 8.13 12.57 8.27 12.75C8.41 12.94 10.19 15.69 12.92 16.86C15.18 17.84 15.65 17.64 16.14 17.6C16.64 17.55 17.75 16.94 17.98 16.3C18.21 15.65 18.21 15.1 18.14 14.98C18.07 14.87 17.88 14.8 17.6 14.66C17.32 14.52 15.96 13.85 15.71 13.76C15.45 13.67 15.27 13.62 15.08 13.9C14.9 14.18 14.38 14.8 14.22 14.98C14.06 15.17 13.9 15.19 13.62 15.05C13.35 14.91 12.45 14.61 11.39 13.67C10.57 12.94 10.01 12.03 9.87 11.79C9.73 11.54 9.85 11.41 9.99 11.27C10.12 11.14 10.27 10.94 10.41 10.78C10.55 10.62 10.6 10.5 10.69 10.32C10.78 10.13 10.74 9.97 10.67 9.83C10.6 9.69 10.05 8.34 9.82 7.78C9.6 7.24 9.37 7.31 9.2 7.31L8.84 7.33Z"/></svg>
-          تواصل واتساب مباشرة
-        </a>
-        <div class="mobile-nav-contact-hint">
-          شفا بدران، شارع العرب • 0770071023
-        </div>
+        <a href="meals.html" class="btn btn-lime">اطلب وجبتك الآن من المنيو</a>
+        <button type="button" class="btn btn-primary trigger-subscription-flow" data-plan-id="plan-m-2">ابدأ اشتراكك الشهري</button>
+        <div class="mobile-nav-contact-hint">شفا بدران، شارع العرب • 0770071023</div>
       </div>
     </div>
   </div>
 
   <main>
-    <!-- ==========================================================================
-         Hero Section (Focused & Punchy)
-         ========================================================================== -->
+    <!-- Hero Section -->
     <section class="hero-section" id="hero">
       <div class="hero-shape-blob-1"></div>
       <div class="hero-shape-blob-2"></div>
-      
+
       <div class="container hero-grid">
-        <!-- Content Column -->
         <div class="hero-content">
           <div class="hero-badge-wrap">
-            <span class="hero-badge">
-              <span class="badge-dot"></span> شِ هيلثي | Shi Healthy
-            </span>
-            <span class="hero-trust-tag">اشتراكات أسبوعية وشهرية مرنة</span>
+            <span class="hero-badge"><span class="badge-dot"></span> شِ هيلثي | Shi Healthy</span>
+            <span class="hero-trust-tag">طلب مباشر أو اشتراكات شهرية وأسبوعية</span>
           </div>
 
           <h1 class="hero-headline">
@@ -209,53 +133,61 @@
           </h1>
 
           <p class="hero-subheadline">
-            وجبات صحية، زاكية ومتنوعة، محسوبة بالسعرات والماكروز، ومجهزة لتناسب هدفك ونمط حياتك بدون تعقيد ولا حرمان.
+            وجبات صحية، زاكية ومتنوعة من منيو متكامل يضم أكثر من <strong>346 صنف</strong> بأحجام وسط وكبير محسوبة بالسعرات والماكروز—اطلب وجبتك الآن مباشرة أو اختر باقة اشتراكك بدون حرمان.
           </p>
 
           <div class="hero-cta-group">
+            <a href="#featured-menu-section" class="btn btn-lime btn-lg" id="hero-order-now-cta">
+              اطلب وجبتك الآن
+            </a>
             <a href="subscriptions.html" class="btn btn-primary btn-lg" id="hero-primary-cta">
-              اختار اشتراكك
+              باقات الاشتراكات
             </a>
             <a href="meals.html" class="btn btn-secondary btn-lg" id="hero-secondary-cta">
-              استكشف المنيو
+              المنيو الكامل
             </a>
           </div>
 
-          <!-- 3 Small Benefits Under CTAs -->
-          <div class="hero-benefits">
-            <div class="hero-benefit-item">
-              <span class="icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2v6a3 3 0 0 1-3 3 3 3 0 0 1-3-3V2"></path><path d="M15 11v11"></path><path d="M6 2v10a3 3 0 0 0 3 3h1v7"></path><path d="M9 2a3 3 0 0 0-3 3v4"></path></svg>
-              </span>
-              <span>أكثر من 35 صنف دجاج</span>
+          <div class="hero-stats-strip">
+            <div class="hero-stat-pill">
+              <div class="hero-stat-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 2v6a3 3 0 0 1-3 3 3 3 0 0 1-3-3V2"></path><path d="M15 11v11"></path><path d="M6 2v10a3 3 0 0 0 3 3h1v7"></path><path d="M9 2a3 3 0 0 0-3 3v4"></path></svg>
+              </div>
+              <div class="hero-stat-text">
+                <strong>346+ صنف</strong>
+                <span>عبر 30 قسم متنوع</span>
+              </div>
             </div>
-            <div class="hero-benefit-item">
-              <span class="icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
-              </span>
-              <span>محسوبة السعرات والماكروز</span>
+            <div class="hero-stat-pill">
+              <div class="hero-stat-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+              </div>
+              <div class="hero-stat-text">
+                <strong>حجمين M / L</strong>
+                <span>أسعار واضحة بالدينار</span>
+              </div>
             </div>
-            <div class="hero-benefit-item">
-              <span class="icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-              </span>
-              <span>توصيل طازج يومياً</span>
+            <div class="hero-stat-pill">
+              <div class="hero-stat-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+              </div>
+              <div class="hero-stat-text">
+                <strong>توصيل لعمّان</strong>
+                <span>أو استلام من شفا بدران</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Visual Photography Column (40-50% dominant) -->
         <div class="hero-visual-wrapper">
           <div class="hero-organic-bg"></div>
-          
           <div class="hero-image-card">
-            <img src="assets/images/hero_dish.jpg" alt="طبق دجاج مشوي صحي مع كينوا وخضار مشوية من شِ هيلثي" width="620" height="480" loading="eager">
+            <img src="assets/images/hero_dish.jpg" alt="طبق دجاج مشوي صحي مع كينوا وخضار مشوية من شِ هيلثي" width="620" height="460" loading="eager">
           </div>
 
-          <!-- Floating Micro Badges -->
           <div class="hero-floating-badge hero-badge-left">
             <div class="badge-icon-box">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
             </div>
             <div class="badge-text-box">
               <h4>420 سعرة حرارية</h4>
@@ -265,11 +197,11 @@
 
           <div class="hero-floating-badge hero-badge-right">
             <div class="badge-icon-box">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
             </div>
             <div class="badge-text-box">
-              <h4>35+ وجبة دجاج</h4>
-              <p>تنوع كامل بدون تكرار</p>
+              <h4>اطلب من المنيو مباشرة</h4>
+              <p>أسعار واضحة • توصيل فوري</p>
             </div>
           </div>
         </div>
@@ -277,22 +209,78 @@
     </section>
 
     <!-- ==========================================================================
-         Sections Gateway (Fast Navigation to Subpages)
+         FEATURED MENU & QUICK ORDER SECTION (الخانة المميزة للمنيو والطلب)
          ========================================================================== -->
+    <section class="featured-menu-section" id="featured-menu-section">
+      <div class="container">
+        <div class="featured-menu-shell">
+          <div class="featured-menu-topbar">
+            <div class="featured-menu-title-block">
+              <span class="section-tag">الخانة المميزة • اطلب مباشرة من المنيو</span>
+              <h2>منيو شِ هيلثي بالأسعار والأحجام</h2>
+              <p>اختر حجم وجبتك (<strong>وسط M</strong> أو <strong>كبير L</strong>)، أضف ملاحظاتك لكل صنف، وأتمم طلبك بتحديد موقعك ومعرفة المبلغ الإجمالي فوراً.</p>
+            </div>
+
+            <div class="featured-menu-controls">
+              <div class="menu-search-box">
+                <input type="search" id="home-menu-search" placeholder="ابحث عن وجبة... مثال: salmon, zinger, pizza" aria-label="البحث في المنيو">
+                <span class="menu-search-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </span>
+              </div>
+              <a href="meals.html" class="btn btn-primary btn-sm">
+                المنيو الكامل (30 قسم) ←
+              </a>
+            </div>
+          </div>
+
+          <div class="featured-cat-pills" id="featured-cat-pills" role="tablist" aria-label="أقسام المنيو السريعة"></div>
+
+          <div class="featured-menu-grid" id="featured-menu-grid"></div>
+
+          <div class="featured-menu-footer">
+            <div class="size-legend-note">
+              <span>• جميع الأسعار بالدينار الأردني (د.أ)</span>
+              <span>• تتوفر أحجام وسط وكبير حسب الصنف</span>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-lime js-open-cart">
+                عرض السلة وإتمام الطلب (<span class="js-cart-count">0</span>)
+              </button>
+              <a href="meals.html" class="btn btn-secondary">
+                استعراض جميع الـ 346 صنف ←
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sections Gateway -->
     <section class="sections-gateway">
       <div class="container">
-        <div class="section-header text-center" style="margin-bottom: 24px;">
+        <div class="section-header text-center">
           <span class="section-tag">استكشف شِ هيلثي</span>
-          <h2>كل ما تحتاجه لتبدأ نمط حياة أسهل</h2>
-          <p>اختر القسم الذي يهمك وتعرّف على كافة التفاصيل بسهولة وسرعة:</p>
+          <h2>كل ما تحتاجه لنمط حياة صحي أسهل</h2>
+          <p>سواء بدك وجبة سريعة اليوم أو اشتراك شهري متكامل، كل الخيارات جاهزة قدامك:</p>
         </div>
 
         <div class="sections-gateway-grid">
-          <!-- Gateway 1: Subscriptions -->
           <div class="gateway-card">
             <div>
               <div class="gateway-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2v6a3 3 0 0 1-3 3 3 3 0 0 1-3-3V2"></path><path d="M15 11v11"></path><path d="M6 2v10a3 3 0 0 0 3 3h1v7"></path><path d="M9 2a3 3 0 0 0-3 3v4"></path></svg>
+              </div>
+              <h3>المنيو الكامل (346 صنف)</h3>
+              <p>تصفح 30 قسم من الدجاج واللحوم والسمك والبرجر والبيتزا والمناقيش والسلطات والعصائر واطلب فوراً.</p>
+            </div>
+            <a href="meals.html" class="btn btn-primary btn-sm">افتح المنيو واطلب ←</a>
+          </div>
+
+          <div class="gateway-card">
+            <div>
+              <div class="gateway-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
               </div>
               <h3>باقات الاشتراكات</h3>
               <p>خطط شهرية وأسبوعية محسوبة تبدأ من 35 دينار، مع توزيع واضح للدجاج واللحمة والسمك والسلطات.</p>
@@ -300,38 +288,24 @@
             <a href="subscriptions.html" class="btn btn-primary btn-sm">عرض باقات الاشتراكات ←</a>
           </div>
 
-          <!-- Gateway 2: Meals / Menu -->
           <div class="gateway-card">
             <div>
               <div class="gateway-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2v6a3 3 0 0 1-3 3 3 3 0 0 1-3-3V2"></path><path d="M15 11v11"></path><path d="M6 2v10a3 3 0 0 0 3 3h1v7"></path><path d="M9 2a3 3 0 0 0-3 3v4"></path></svg>
-              </div>
-              <h3>قائمة الوجبات (35+ دجاج)</h3>
-              <p>أطباق صحية متنوعة من الدجاج، اللحم البقري، السلمون والمأكولات البحرية، مع تفاصيل السعرات والماكروز.</p>
-            </div>
-            <a href="meals.html" class="btn btn-primary btn-sm">استعراض المنيو والماكروز ←</a>
-          </div>
-
-          <!-- Gateway 3: Why Us & Goals -->
-          <div class="gateway-card">
-            <div>
-              <div class="gateway-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
               </div>
               <h3>ليش شِ هيلثي؟ والأهداف</h3>
-              <p>المميزات الستة، والخطط الموجهة لبناء العضل أو خسارة الوزن، مع استشارة مجانية من أخصائية التغذية.</p>
+              <p>خطط مخصصة لبناء العضل أو خسارة الوزن أو نمط حياة صحي، مع استشارة مجانية من أخصائية التغذية.</p>
             </div>
             <a href="why-us.html" class="btn btn-primary btn-sm">اكتشف مميزاتنا وأهدافك ←</a>
           </div>
 
-          <!-- Gateway 4: How it Works & Delivery -->
           <div class="gateway-card">
             <div>
               <div class="gateway-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
               </div>
-              <h3>كيف بنشتغل؟ والتوصيل</h3>
-              <p>3 خطوات بسيطة، حاسبة التوصيل لكافة مناطق عمّان انطلاقاً من شفا بدران، وطرق الدفع المرنة المعتمدة.</p>
+              <h3>التوصيل وطرق الدفع</h3>
+              <p>تحقق من التوصيل لمناطق عمّان انطلاقاً من شفا بدران، وتعرف على خيارات الدفع المرنة المعتمدة.</p>
             </div>
             <a href="how-it-works.html" class="btn btn-primary btn-sm">تفاصيل التوصيل والطلب ←</a>
           </div>
@@ -339,9 +313,7 @@
       </div>
     </section>
 
-    <!-- ==========================================================================
-         Core Brand Message ("Healthy? اه. حرمان؟ لا.")
-         ========================================================================== -->
+    <!-- Core Brand Message -->
     <section class="brand-message-section" id="brand-message">
       <div class="container message-grid">
         <div class="message-content">
@@ -354,35 +326,34 @@
           </h2>
           <p>
             الأكل الصحي مش لازم يكون ممل، ومش لازم تتخلى عن الأكل اللي بتحبه.<br><br>
-            مع <strong>شِ هيلثي</strong>، بتاخد وجبات زاكية، متنوعة ومحضّرة بطريقة تساعدك تلتزم بأسلوب حياة صحي مستدام، بدون جوع وبدون شروط قاسية.
+            مع <strong>شِ هيلثي</strong>، بتاخد وجبات زاكية، متنوعة ومحضّرة بطريقة تساعدك تلتزم بأسلوب حياة صحي مستدام، سواء بالطلب اليومي من المنيو أو بالاشتراكات الشهرية.
           </p>
-          <a href="subscriptions.html" class="btn btn-lime btn-lg">
-            عرض باقات الاشتراكات
-          </a>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <a href="meals.html" class="btn btn-lime btn-lg">اطلب وجبتك الآن</a>
+            <a href="subscriptions.html" class="btn btn-ghost-white btn-lg">عرض الاشتراكات</a>
+          </div>
         </div>
 
         <div class="message-image-wrap">
-          <img src="assets/images/food_experience.jpg" alt="وجبة دجاج ترياكي صحية زاكية وغنية بالنكهات" width="600" height="440" loading="lazy">
+          <img src="assets/images/food_experience.jpg" alt="وجبة دجاج ترياكي صحية زاكية وغنية بالنكهات" width="600" height="420" loading="lazy">
           <div class="message-badge-tag">طعم رائع • بدون حرمان</div>
         </div>
       </div>
     </section>
 
-    <!-- ==========================================================================
-         Featured Plan Highlight (The Most Popular Plan)
-         ========================================================================== -->
+    <!-- Featured Plan Highlight -->
     <section class="featured-plan-section">
       <div class="container">
         <div class="featured-plan-box">
           <div class="featured-plan-info">
-            <span class="featured-plan-badge">الباقة الأكثر طلباً في عمّان</span>
+            <span class="featured-plan-badge">الباقة الأكثر طلباً للاشتراكات</span>
             <h3>باقة وجبتين يومياً (52 وجبة شهرياً)</h3>
             <p>
               الخيار المثالي لمن يبحث عن راحة كاملة وتغذية متوازنة أثناء الدوام والمنزل:
               <strong>32 وجبة دجاج متنوعة • 10 وجبات لحمة صافية • 10 وجبات سمك ومأكولات بحرية</strong>.
             </p>
-            <div style="margin-top: 20px; display: flex; gap: 14px; flex-wrap: wrap;">
-              <button class="btn btn-lime trigger-subscription-flow" data-plan-id="plan-m-2">
+            <div style="margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-lime trigger-subscription-flow" data-plan-id="plan-m-2">
                 اشترك بهذه الباقة الآن
               </button>
               <a href="subscriptions.html" class="btn btn-secondary">
@@ -392,47 +363,39 @@
           </div>
 
           <div class="featured-plan-pricing">
-            <span style="font-size: 0.95rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 6px;">السعر الشهري</span>
+            <span style="font-size: 0.92rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 6px;">السعر الشهري</span>
             <div class="price-main">175 <span style="font-size: 1.2rem; font-weight: 700;">دينار</span></div>
-            <span style="font-size: 0.88rem; color: var(--fresh-green); font-weight: 700;">شامل 52 وجبة محسوبة بالماكروز</span>
+            <span style="font-size: 0.86rem; color: var(--fresh-green); font-weight: 700;">شامل 52 وجبة محسوبة بالماكروز</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==========================================================================
-         Final Conversion CTA Section
-         ========================================================================== -->
+    <!-- Final CTA -->
     <section class="final-cta-section" id="final-cta">
       <div class="container">
         <div class="final-cta-card">
           <span class="section-tag" style="background: rgba(183, 217, 76, 0.2); color: var(--lime-accent); border-color: rgba(183, 217, 76, 0.4);">
             ابدأ اليوم بخطوة بسيطة
           </span>
-          <h2>جاهز تخلي أكلك أسهل؟</h2>
-          <p>اختار خطتك، وخلي <strong>شِ هيلثي</strong> تهتم بوجباتك محسوبة، طازجة، ولذيذة كل يوم.</p>
+          <h2>جاهز تطلب وجبتك أو تبدأ اشتراكك؟</h2>
+          <p>اختر من المنيو مباشرة أو اشترك بالخطة المناسبة ليومك، وخلي <strong>شِ هيلثي</strong> تهتم بكل وجبة.</p>
 
           <div class="final-cta-buttons">
-            <button class="btn btn-lime btn-lg trigger-subscription-flow" data-plan-id="plan-m-2" id="final-start-cta">
-              ابدأ اشتراكك الآن
+            <a href="meals.html" class="btn btn-lime btn-lg">اطلب من المنيو الآن</a>
+            <button type="button" class="btn btn-ghost-white btn-lg trigger-subscription-flow" data-plan-id="plan-m-2" id="final-start-cta">
+              ابدأ اشتراكك الشهري
             </button>
-            <a href="https://wa.me/962770071023?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%B4%D9%90%20%D9%87%D9%8A%D9%84%D8%AB%D9%8A%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%D8%A7%D8%AA" target="_blank" class="btn btn-ghost-white btn-lg" id="final-whatsapp-cta">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.16 12.04 20.16C10.61 20.16 9.22 19.78 8.01 19.07L7.72 18.9L4.62 19.71L5.45 16.69L5.26 16.38C4.47 15.13 4.05 13.54 4.05 11.91C4.05 7.37 7.75 3.67 12.05 3.67ZM8.84 7.33C8.65 7.33 8.35 7.4 8.1 7.67C7.85 7.94 7.15 8.6 7.15 9.94C7.15 11.28 8.13 12.57 8.27 12.75C8.41 12.94 10.19 15.69 12.92 16.86C15.18 17.84 15.65 17.64 16.14 17.6C16.64 17.55 17.75 16.94 17.98 16.3C18.21 15.65 18.21 15.1 18.14 14.98C18.07 14.87 17.88 14.8 17.6 14.66C17.32 14.52 15.96 13.85 15.71 13.76C15.45 13.67 15.27 13.62 15.08 13.9C14.9 14.18 14.38 14.8 14.22 14.98C14.06 15.17 13.9 15.19 13.62 15.05C13.35 14.91 12.45 14.61 11.39 13.67C10.57 12.94 10.01 12.03 9.87 11.79C9.73 11.54 9.85 11.41 9.99 11.27C10.12 11.14 10.27 10.94 10.41 10.78C10.55 10.62 10.6 10.5 10.69 10.32C10.78 10.13 10.74 9.97 10.67 9.83C10.6 9.69 10.05 8.34 9.82 7.78C9.6 7.24 9.37 7.31 9.2 7.31L8.84 7.33Z"/></svg>
+            <a href="https://wa.me/962770071023?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%B4%D9%90%20%D9%87%D9%8A%D9%84%D8%AB%D9%8A%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D9%85%D9%86%D9%8A%D9%88%20%D9%88%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%D8%A7%D8%AA" target="_blank" rel="noopener" class="btn btn-ghost-white btn-lg" id="final-whatsapp-cta">
               احكي معنا على واتساب
             </a>
           </div>
 
           <div class="final-contact-row">
             <div class="final-contact-item">
-              <span>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-              </span>
               <a href="tel:0770071023">0770071023</a>
             </div>
             <div class="final-contact-item">
-              <span>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-              </span>
               <span>شفا بدران، شارع العرب، عمّان</span>
             </div>
           </div>
@@ -441,12 +404,9 @@
     </section>
   </main>
 
-  <!-- ==========================================================================
-       Footer
-       ========================================================================== -->
+  <!-- Footer -->
   <footer class="site-footer">
     <div class="container footer-grid">
-      <!-- Col 1: Brand Info -->
       <div class="footer-brand">
         <div class="footer-logo-row">
           <img src="assets/images/shi_healthy_logo.png" alt="شِ هيلثي" class="footer-logo-img">
@@ -455,54 +415,32 @@
             <div style="font-size: 0.85rem; color: var(--lime-accent);">Healthy? اه. حرمان؟ لا.</div>
           </div>
         </div>
-        <p class="footer-brand-desc">
-          أكل صحي، زاكي، ومتوازن... بطريقة أسهل تناسب روتينك وأهدافك البدنية في الأردن.
-        </p>
+        <p class="footer-brand-desc">أكل صحي، زاكي، ومتوازن... بالطلب المباشر أو الاشتراك اليومي في الأردن.</p>
       </div>
 
-      <!-- Col 2: Navigation Links -->
       <div class="footer-col">
         <h4>صفحات الموقع</h4>
         <ul class="footer-links-list">
           <li><a href="index.html">الرئيسية</a></li>
+          <li><a href="meals.html">المنيو الكامل والطلب</a></li>
           <li><a href="subscriptions.html">الاشتراكات والأسعار</a></li>
-          <li><a href="meals.html">وجباتنا (المنيو)</a></li>
           <li><a href="why-us.html">ليش شِ هيلثي؟ والأهداف</a></li>
           <li><a href="how-it-works.html">كيف بنشتغل والتوصيل</a></li>
           <li><a href="reviews-faq.html">آراء العملاء والأسئلة الشائعة</a></li>
         </ul>
       </div>
 
-      <!-- Col 3: Contact Info -->
       <div class="footer-col">
         <h4>معلومات التواصل</h4>
         <div class="footer-contact-info">
           <div class="footer-contact-row">
-            <span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-            </span>
-            <div>
-              <strong>رقم الهاتف:</strong><br>
-              <a href="tel:0770071023" style="direction: ltr; display: inline-block;">0770071023</a>
-            </div>
+            <div><strong>رقم الهاتف:</strong><br><a href="tel:0770071023" dir="ltr">0770071023</a></div>
           </div>
           <div class="footer-contact-row">
-            <span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-            </span>
-            <div>
-              <strong>الموقع:</strong><br>
-              شفا بدران، شارع العرب، عمّان
-            </div>
+            <div><strong>الموقع:</strong><br>شفا بدران، شارع العرب، عمّان</div>
           </div>
           <div class="footer-contact-row">
-            <span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-            </span>
-            <div>
-              <strong>انستغرام:</strong><br>
-              <a href="https://instagram.com" target="_blank" rel="noopener">@shihealthy.jo</a>
-            </div>
+            <div><strong>انستغرام:</strong><br><a href="https://instagram.com" target="_blank" rel="noopener">@shihealthy.jo</a></div>
           </div>
         </div>
       </div>
@@ -514,25 +452,24 @@
     </div>
   </footer>
 
-  <!-- ==========================================================================
-       Mobile Sticky Bottom CTA Bar & WhatsApp Floating Button
-       ========================================================================== -->
+  <!-- Mobile Sticky Bar -->
   <div class="mobile-sticky-bar" id="mobile-sticky-bar">
-    <button class="btn btn-primary trigger-subscription-flow" data-plan-id="plan-m-2">
-      ابدأ اشتراكك الآن
+    <button type="button" class="btn btn-lime js-open-cart" id="mobile-sticky-cart-btn">
+      اطلب من المنيو
     </button>
-    <a href="https://wa.me/962770071023?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%B4%D9%90%20%D9%87%D9%8A%D9%84%D8%AB%D9%8A%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%D8%A7%D8%AA" target="_blank" class="mobile-whatsapp-btn" aria-label="محادثة واتساب">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.16 12.04 20.16C10.61 20.16 9.22 19.78 8.01 19.07L7.72 18.9L4.62 19.71L5.45 16.69L5.26 16.38C4.47 15.13 4.05 13.54 4.05 11.91C4.05 7.37 7.75 3.67 12.05 3.67ZM8.84 7.33C8.65 7.33 8.35 7.4 8.1 7.67C7.85 7.94 7.15 8.6 7.15 9.94C7.15 11.28 8.13 12.57 8.27 12.75C8.41 12.94 10.19 15.69 12.92 16.86C15.18 17.84 15.65 17.64 16.14 17.6C16.64 17.55 17.75 16.94 17.98 16.3C18.21 15.65 18.21 15.1 18.14 14.98C18.07 14.87 17.88 14.8 17.6 14.66C17.32 14.52 15.96 13.85 15.71 13.76C15.45 13.67 15.27 13.62 15.08 13.9C14.9 14.18 14.38 14.8 14.22 14.98C14.06 15.17 13.9 15.19 13.62 15.05C13.35 14.91 12.45 14.61 11.39 13.67C10.57 12.94 10.01 12.03 9.87 11.79C9.73 11.54 9.85 11.41 9.99 11.27C10.12 11.14 10.27 10.94 10.41 10.78C10.55 10.62 10.6 10.5 10.69 10.32C10.78 10.13 10.74 9.97 10.67 9.83C10.6 9.69 10.05 8.34 9.82 7.78C9.6 7.24 9.37 7.31 9.2 7.31L8.84 7.33Z"/></svg>
+    <button type="button" class="btn btn-primary trigger-subscription-flow" data-plan-id="plan-m-2">
+      ابدأ اشتراكك
+    </button>
+    <a href="https://wa.me/962770071023?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%B4%D9%90%20%D9%87%D9%8A%D9%84%D8%AB%D9%8A" target="_blank" rel="noopener" class="mobile-whatsapp-btn" aria-label="محادثة واتساب">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.16 12.04 20.16C10.61 20.16 9.22 19.78 8.01 19.07L7.72 18.9L4.62 19.71L5.45 16.69L5.26 16.38C4.47 15.13 4.05 13.54 4.05 11.91C4.05 7.37 7.75 3.67 12.05 3.67ZM8.84 7.33C8.65 7.33 8.35 7.4 8.1 7.67C7.85 7.94 7.15 8.6 7.15 9.94C7.15 11.28 8.13 12.57 8.27 12.75C8.41 12.94 10.19 15.69 12.92 16.86C15.18 17.84 15.65 17.64 16.14 17.6C16.64 17.55 17.75 16.94 17.98 16.3C18.21 15.65 18.21 15.1 18.14 14.98C18.07 14.87 17.88 14.8 17.6 14.66C17.32 14.52 15.96 13.85 15.71 13.76C15.45 13.67 15.27 13.62 15.08 13.9C14.9 14.18 14.38 14.8 14.22 14.98C14.06 15.17 13.9 15.19 13.62 15.05C13.35 14.91 12.45 14.61 11.39 13.67C10.57 12.94 10.01 12.03 9.87 11.79C9.73 11.54 9.85 11.41 9.99 11.27C10.12 11.14 10.27 10.94 10.41 10.78C10.55 10.62 10.6 10.5 10.69 10.32C10.78 10.13 10.74 9.97 10.67 9.83C10.6 9.69 10.05 8.34 9.82 7.78C9.6 7.24 9.37 7.31 9.2 7.31L8.84 7.33Z"/></svg>
     </a>
   </div>
 
-  <a href="https://wa.me/962770071023?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%B4%D9%90%20%D9%87%D9%8A%D9%84%D8%AB%D9%8A%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%D8%A7%D8%AA" target="_blank" class="floating-whatsapp" id="floating-whatsapp-btn" aria-label="احكي معنا على واتساب">
-    <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.16 12.04 20.16C10.61 20.16 9.22 19.78 8.01 19.07L7.72 18.9L4.62 19.71L5.45 16.69L5.26 16.38C4.47 15.13 4.05 13.54 4.05 11.91C4.05 7.37 7.75 3.67 12.05 3.67ZM8.84 7.33C8.65 7.33 8.35 7.4 8.1 7.67C7.85 7.94 7.15 8.6 7.15 9.94C7.15 11.28 8.13 12.57 8.27 12.75C8.41 12.94 10.19 15.69 12.92 16.86C15.18 17.84 15.65 17.64 16.14 17.6C16.64 17.55 17.75 16.94 17.98 16.3C18.21 15.65 18.21 15.1 18.14 14.98C18.07 14.87 17.88 14.8 17.6 14.66C17.32 14.52 15.96 13.85 15.71 13.76C15.45 13.67 15.27 13.62 15.08 13.9C14.9 14.18 14.38 14.8 14.22 14.98C14.06 15.17 13.9 15.19 13.62 15.05C13.35 14.91 12.45 14.61 11.39 13.67C10.57 12.94 10.01 12.03 9.87 11.79C9.73 11.54 9.85 11.41 9.99 11.27C10.12 11.14 10.27 10.94 10.41 10.78C10.55 10.62 10.6 10.5 10.69 10.32C10.78 10.13 10.74 9.97 10.67 9.83C10.6 9.69 10.05 8.34 9.82 7.78C9.6 7.24 9.37 7.31 9.2 7.31L8.84 7.33Z"/></svg>
+  <a href="https://wa.me/962770071023?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%B4%D9%90%20%D9%87%D9%8A%D9%84%D8%AB%D9%8A" target="_blank" rel="noopener" class="floating-whatsapp" id="floating-whatsapp-btn" aria-label="احكي معنا على واتساب">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.16 12.04 20.16C10.61 20.16 9.22 19.78 8.01 19.07L7.72 18.9L4.62 19.71L5.45 16.69L5.26 16.38C4.47 15.13 4.05 13.54 4.05 11.91C4.05 7.37 7.75 3.67 12.05 3.67ZM8.84 7.33C8.65 7.33 8.35 7.4 8.1 7.67C7.85 7.94 7.15 8.6 7.15 9.94C7.15 11.28 8.13 12.57 8.27 12.75C8.41 12.94 10.19 15.69 12.92 16.86C15.18 17.84 15.65 17.64 16.14 17.6C16.64 17.55 17.75 16.94 17.98 16.3C18.21 15.65 18.21 15.1 18.14 14.98C18.07 14.87 17.88 14.8 17.6 14.66C17.32 14.52 15.96 13.85 15.71 13.76C15.45 13.67 15.27 13.62 15.08 13.9C14.9 14.18 14.38 14.8 14.22 14.98C14.06 15.17 13.9 15.19 13.62 15.05C13.35 14.91 12.45 14.61 11.39 13.67C10.57 12.94 10.01 12.03 9.87 11.79C9.73 11.54 9.85 11.41 9.99 11.27C10.12 11.14 10.27 10.94 10.41 10.78C10.55 10.62 10.6 10.5 10.69 10.32C10.78 10.13 10.74 9.97 10.67 9.83C10.6 9.69 10.05 8.34 9.82 7.78C9.6 7.24 9.37 7.31 9.2 7.31L8.84 7.33Z"/></svg>
   </a>
 
-  <!-- ==========================================================================
-       FLOW B: Multi-Step Subscription Checkout Modal
-       ========================================================================== -->
+  <!-- FLOW B: Multi-Step Subscription Checkout Modal -->
   <div class="modal-overlay" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="modal-step-title">
     <div class="checkout-modal-card">
       <div class="modal-header">
@@ -541,51 +478,30 @@
       </div>
 
       <div class="stepper-progress-bar">
-        <div class="step-indicator active" data-step="1">
-          <div class="step-circle">1</div>
-          <span class="step-label">الاشتراك</span>
-        </div>
-        <div class="step-indicator" data-step="2">
-          <div class="step-circle">2</div>
-          <span class="step-label">الوجبات</span>
-        </div>
-        <div class="step-indicator" data-step="3">
-          <div class="step-circle">3</div>
-          <span class="step-label">البيانات</span>
-        </div>
-        <div class="step-indicator" data-step="4">
-          <div class="step-circle">4</div>
-          <span class="step-label">الدفع</span>
-        </div>
-        <div class="step-indicator" data-step="5">
-          <div class="step-circle">5</div>
-          <span class="step-label">التأكيد</span>
-        </div>
+        <div class="step-indicator active" data-step="1"><div class="step-circle">1</div><span class="step-label">الاشتراك</span></div>
+        <div class="step-indicator" data-step="2"><div class="step-circle">2</div><span class="step-label">الوجبات</span></div>
+        <div class="step-indicator" data-step="3"><div class="step-circle">3</div><span class="step-label">البيانات</span></div>
+        <div class="step-indicator" data-step="4"><div class="step-circle">4</div><span class="step-label">الدفع</span></div>
+        <div class="step-indicator" data-step="5"><div class="step-circle">5</div><span class="step-label">التأكيد</span></div>
       </div>
 
       <div class="modal-body">
         <div class="checkout-step-panel active" data-step="1">
-          <h4 style="font-size: 1.2rem; color: var(--primary-dark); margin-bottom: 6px;">الخطوة 1: حدد نوع الاشتراك</h4>
-          <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 16px;">
-            اضغط على الخطة التي تناسب عدد وجباتك الشهري أو الأسبوعي:
-          </p>
+          <h4 style="font-size: 1.15rem; margin-bottom: 6px;">الخطوة 1: حدد نوع الاشتراك</h4>
+          <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 14px;">اضغط على الخطة التي تناسب عدد وجباتك الشهري أو الأسبوعي:</p>
           <div class="modal-plans-list" id="modal-plans-list-container"></div>
         </div>
 
         <div class="checkout-step-panel" data-step="2">
-          <h4 style="font-size: 1.2rem; color: var(--primary-dark); margin-bottom: 6px;">الخطوة 2: اختار وجباتك المفضلة</h4>
-          <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 16px;">
-            حدد الوجبات التي ترغب بها، وسيقوم شيف شِ هيلثي بتجهيزها وتنسيق التوصيل حسب الخطة:
-          </p>
+          <h4 style="font-size: 1.15rem; margin-bottom: 6px;">الخطوة 2: اختار وجباتك المفضلة</h4>
+          <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 14px;">حدد الوجبات التي ترغب بها ضمن اشتراكك:</p>
           <div class="meals-counter-bar" id="modal-meals-counter-bar"></div>
           <div class="meals-selection-grid" id="modal-meals-grid"></div>
         </div>
 
         <div class="checkout-step-panel" data-step="3">
-          <h4 style="font-size: 1.2rem; color: var(--primary-dark); margin-bottom: 6px;">الخطوة 3: بيانات التوصيل والتواصل</h4>
-          <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 20px;">
-            أدخل عنوانك بالتفصيل حتى يتم تنسيق خط التوصيل:
-          </p>
+          <h4 style="font-size: 1.15rem; margin-bottom: 6px;">الخطوة 3: بيانات التوصيل والتواصل</h4>
+          <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 16px;">أدخل عنوانك بالتفصيل حتى يتم تنسيق خط التوصيل:</p>
           <div class="lead-form-grid" style="margin-top: 0;">
             <div>
               <label for="cust-name" class="form-label">الاسم الكامل *</label>
@@ -593,13 +509,11 @@
             </div>
             <div>
               <label for="cust-phone" class="form-label">رقم الهاتف *</label>
-              <input type="tel" id="cust-phone" class="form-input" placeholder="07XXXXXXXX" required>
+              <input type="tel" id="cust-phone" class="form-input" placeholder="07XXXXXXXX" dir="ltr" required>
             </div>
             <div>
               <label for="cust-area" class="form-label">المنطقة في عمّان *</label>
-              <select id="cust-area" class="form-select" required>
-                <option value="">-- اختار منطقتك --</option>
-              </select>
+              <select id="cust-area" class="form-select" required><option value="">-- اختار منطقتك --</option></select>
             </div>
             <div>
               <label for="cust-address" class="form-label">العنوان بالتفصيل *</label>
@@ -610,83 +524,40 @@
               <textarea id="cust-notes" class="form-textarea" rows="2" placeholder="أي تفاصيل خاصة بتسليم الوجبات أو تفضيلات النكهات"></textarea>
             </div>
           </div>
-          <div style="background-color: #FFF9E6; border: 1px solid #E5A823; padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.85rem; color: #7A5300; margin-top: 14px;">
-            * تذكير: تكلفة التوصيل لا تشمل سعر الاشتراك ويتم احتسابها بحسب المنطقة الجغرافية.
-          </div>
         </div>
 
         <div class="checkout-step-panel" data-step="4">
-          <h4 style="font-size: 1.2rem; color: var(--primary-dark); margin-bottom: 6px;">الخطوة 4: طريقة الدفع</h4>
-          <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 16px;">
-            اختر وسيلة الدفع المعتمدة المناسبة لك:
-          </p>
+          <h4 style="font-size: 1.15rem; margin-bottom: 6px;">الخطوة 4: طريقة الدفع</h4>
           <div class="payment-options-list">
-            <label class="payment-option-row selected">
-              <input type="radio" name="payment_choice" value="cod" class="payment-radio" checked>
-              <div class="payment-title-wrap">
-                <h4>الدفع عند الاستلام (كاش)</h4>
-                <p>تدفع عند استلام أول دفعة وجبات مباشرة للمندوب</p>
-              </div>
-            </label>
-
-            <label class="payment-option-row">
-              <input type="radio" name="payment_choice" value="card" class="payment-radio">
-              <div class="payment-title-wrap">
-                <h4>البطاقة الائتمانية (Visa / Mastercard)</h4>
-                <p>رابط دفع إلكتروني آمن يتم إرساله إليك</p>
-              </div>
-            </label>
-
-            <label class="payment-option-row">
-              <input type="radio" name="payment_choice" value="cliq" class="payment-radio">
-              <div class="payment-title-wrap">
-                <h4>كليك والمحافظ الإلكترونية (CliQ / Zain Cash)</h4>
-                <p>تحويل فوري عبر اسم المستخدم المعتمد</p>
-              </div>
-            </label>
-
-            <label class="payment-option-row">
-              <input type="radio" name="payment_choice" value="split" class="payment-radio">
-              <div class="payment-title-wrap">
-                <h4>الدفع مقسم على دفعتين</h4>
-                <p>متاح للاشتراكات الشهرية (دفعة عند البدء ودفعة في منتصف الشهر)</p>
-              </div>
-            </label>
+            <label class="payment-option-row selected"><input type="radio" name="payment_choice" value="cod" class="payment-radio" checked><div class="payment-title-wrap"><h4>الدفع عند الاستلام (كاش)</h4><p>تدفع عند استلام أول دفعة وجبات مباشرة للمندوب</p></div></label>
+            <label class="payment-option-row"><input type="radio" name="payment_choice" value="card" class="payment-radio"><div class="payment-title-wrap"><h4>البطاقة الائتمانية (Visa / Mastercard)</h4><p>دفع إلكتروني مباشر وآمن عبر بوابة MEPS</p></div></label>
+            <label class="payment-option-row"><input type="radio" name="payment_choice" value="cliq" class="payment-radio"><div class="payment-title-wrap"><h4>كليك والمحافظ الإلكترونية (CliQ / ZainCash)</h4><p>تحويل فوري عبر اسم المستخدم المعتمد</p></div></label>
+            <label class="payment-option-row"><input type="radio" name="payment_choice" value="split" class="payment-radio"><div class="payment-title-wrap"><h4>الدفع مقسم على دفعتين</h4><p>متاح للاشتراكات الشهرية (دفعة عند البدء ودفعة في منتصف الشهر)</p></div></label>
           </div>
         </div>
 
         <div class="checkout-step-panel" data-step="5">
           <div class="order-success-box">
             <div class="success-icon-animated">✓</div>
-            <h3 style="font-size: 1.6rem; color: var(--primary-dark); margin-bottom: 8px;">تم تسجيل طلبك بنجاح!</h3>
-            <p style="font-size: 1.05rem; color: var(--text-muted);">
-              شكرًا لاختيارك <strong>شِ هيلثي</strong>. فريقنا سيقوم بمراجعة طلبك والتواصل معك لتأكيد موعد أول توصيل.
-            </p>
+            <h3 style="font-size: 1.5rem; margin-bottom: 6px;">تم تسجيل طلب الاشتراك بنجاح!</h3>
             <div class="order-summary-card" id="order-summary-content"></div>
-            <div style="display: flex; flex-direction: column; gap: 12px; align-items: center;">
-              <a href="#" id="confirm-whatsapp-btn" target="_blank" class="btn btn-lime btn-lg" style="width: 100%;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.16 12.04 20.16C10.61 20.16 9.22 19.78 8.01 19.07L7.72 18.9L4.62 19.71L5.45 16.69L5.26 16.38C4.47 15.13 4.05 13.54 4.05 11.91C4.05 7.37 7.75 3.67 12.05 3.67ZM8.84 7.33C8.65 7.33 8.35 7.4 8.1 7.67C7.85 7.94 7.15 8.6 7.15 9.94C7.15 11.28 8.13 12.57 8.27 12.75C8.41 12.94 10.19 15.69 12.92 16.86C15.18 17.84 15.65 17.64 16.14 17.6C16.64 17.55 17.75 16.94 17.98 16.3C18.21 15.65 18.21 15.1 18.14 14.98C18.07 14.87 17.88 14.8 17.6 14.66C17.32 14.52 15.96 13.85 15.71 13.76C15.45 13.67 15.27 13.62 15.08 13.9C14.9 14.18 14.38 14.8 14.22 14.98C14.06 15.17 13.9 15.19 13.62 15.05C13.35 14.91 12.45 14.61 11.39 13.67C10.57 12.94 10.01 12.03 9.87 11.79C9.73 11.54 9.85 11.41 9.99 11.27C10.12 11.14 10.27 10.94 10.41 10.78C10.55 10.62 10.6 10.5 10.69 10.32C10.78 10.13 10.74 9.97 10.67 9.83C10.6 9.69 10.05 8.34 9.82 7.78C9.6 7.24 9.37 7.31 9.2 7.31L8.84 7.33Z"/></svg>
-                تأكيد الطلب مباشرة عبر واتساب
-              </a>
-              <button type="button" class="btn btn-secondary" onclick="document.getElementById('checkout-modal').classList.remove('open');">
-                إغلاق والعودة للرئيسية
-              </button>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <a href="#" id="confirm-whatsapp-btn" target="_blank" rel="noopener" class="btn btn-lime btn-lg" style="width: 100%;">تأكيد الاشتراك عبر واتساب</a>
+              <button type="button" class="btn btn-secondary">إغلاق والعودة</button>
             </div>
           </div>
         </div>
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary btn-sm" id="modal-prev-btn" style="display: none;">
-          → السابق
-        </button>
-        <button type="button" class="btn btn-primary btn-sm" id="modal-next-btn">
-          المتابعة لاختيار الوجبات ←
-        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="modal-prev-btn" style="display: none;">→ السابق</button>
+        <button type="button" class="btn btn-primary btn-sm" id="modal-next-btn">المتابعة لاختيار الوجبات ←</button>
       </div>
     </div>
   </div>
 
+  <script src="menu-data.js"></script>
+  <script src="pricing-config.js"></script>
   <script src="index.js"></script>
 </body>
 </html>

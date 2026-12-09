@@ -1,0 +1,13 @@
+{
+  "name": "shi-healthy-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shi Healthy static website with Vercel Serverless Functions for MEPS (PayTabs Jordan) payments",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
