@@ -122,7 +122,13 @@ function serveStatic(res, pathname) {
 
   const ext = path.extname(safePath).toLowerCase();
   const mime = MIME_TYPES[ext] || 'application/octet-stream';
-  res.writeHead(200, { 'Content-Type': mime });
+  const cacheControl = (ext === '.html' || ext === '.css' || ext === '.js' || ext === '.mjs')
+    ? 'no-store'
+    : 'public, max-age=3600';
+  res.writeHead(200, {
+    'Content-Type': mime,
+    'Cache-Control': cacheControl
+  });
   fs.createReadStream(safePath).pipe(res);
 }
 
