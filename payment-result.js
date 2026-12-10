@@ -80,8 +80,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         `الهاتف: ${pending.customer?.phone || ''}\n` +
         `نوع الطلب: ${pending.orderType === 'pickup' ? 'استلام من الفرع' : 'توصيل'}\n` +
         `الموقع: ${pending.customer?.locationText || ''}\n` +
-        (pending.customer?.mapsLink && pending.orderType === 'delivery' ? `رابط الخريطة: ${pending.customer.mapsLink}\n` : '') +
-        `الوقت المفضل: ${pending.prefTime || ''}\n` +
         `أدوات الطعام: ${pending.needCutlery ? 'نعم' : 'لا'}\n` +
         (pending.notes ? `ملاحظات: ${pending.notes}\n` : '') +
         `----------------------------\n` +

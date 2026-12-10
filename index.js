@@ -279,15 +279,19 @@ document.addEventListener('DOMContentLoaded', () => {
     return found ? found.qty : 0;
   }
 
-  function addToCart(itemId, sizeCode) {
+  function addToCart(itemId, sizeCode, qtyToAdd = 1, customNote = '') {
     const item = itemById[itemId];
     if (!item || !item.sizes || !item.sizes.length) return;
+    const count = Math.max(1, parseInt(qtyToAdd, 10) || 1);
     const sizeObj = item.sizes.find(s => s.code === sizeCode) || item.sizes[0];
     const cartKey = `${item.id}__${sizeObj.code}`;
 
     const existing = cart.find(line => line.cartKey === cartKey);
     if (existing) {
-      existing.qty += 1;
+      existing.qty += count;
+      if (customNote) {
+        existing.note = customNote;
+      }
     } else {
       cart.push({
         cartKey,
@@ -297,8 +301,8 @@ document.addEventListener('DOMContentLoaded', () => {
         sizeCode: sizeObj.code,
         sizeLabel: sizeObj.label,
         price: sizeObj.price,
-        qty: 1,
-        note: ''
+        qty: count,
+        note: customNote || ''
       });
     }
     saveCart();
@@ -402,30 +406,13 @@ document.addEventListener('DOMContentLoaded', () => {
               </div>
 
               <div id="ord-delivery-fields" style="margin-top: 16px;">
-                <div class="location-gps-box">
-                  <div class="location-gps-row">
-                    <div>
-                      <strong style="color: var(--primary-dark); font-size: 0.96rem;">تحديد موقع التوصيل بدقة</strong>
-                      <div style="font-size: 0.82rem; color: var(--text-muted);">يمكنك مشاركة موقعك الحالي (GPS) أو لصق رابط Google Maps لتسهيل وصول المندوب</div>
-                    </div>
-                    <button type="button" class="btn btn-primary btn-sm" id="ord-gps-btn">
-                      📍 تحديد موقعي الحالي
-                    </button>
-                  </div>
-                  <div id="ord-gps-status" class="gps-status-pill" style="display: none;"></div>
-                </div>
-
                 <div class="lead-form-grid" style="margin-top: 0;">
-                  <div>
+                  <div class="form-group-full">
                     <label for="ord-area" class="form-label">المنطقة في عمّان *</label>
                     <select id="ord-area" class="form-select">
                       <option value="">-- اختر منطقتك --</option>
                       ${areaOptions}
                     </select>
-                  </div>
-                  <div>
-                    <label for="ord-maps-link" class="form-label">رابط الموقع على Google Maps (اختياري)</label>
-                    <input type="url" id="ord-maps-link" class="form-input" placeholder="https://maps.google.com/..." dir="ltr">
                   </div>
                   <div class="form-group-full">
                     <label for="ord-address" class="form-label">العنوان بالتفصيل *</label>
@@ -443,17 +430,7 @@ document.addEventListener('DOMContentLoaded', () => {
               </div>
 
               <div class="lead-form-grid" style="margin-top: 16px;">
-                <div>
-                  <label for="ord-time" class="form-label">وقت التوصيل / الاستلام المفضل</label>
-                  <select id="ord-time" class="form-select">
-                    <option value="أسرع وقت ممكن (فوري)">أسرع وقت ممكن (فوري)</option>
-                    <option value="اليوم: 12:00 ظهراً - 2:00 عصراً">اليوم: 12:00 ظهراً - 2:00 عصراً</option>
-                    <option value="اليوم: 2:00 عصراً - 5:00 مساءً">اليوم: 2:00 عصراً - 5:00 مساءً</option>
-                    <option value="اليوم: 5:00 مساءً - 8:00 مساءً">اليوم: 5:00 مساءً - 8:00 مساءً</option>
-                    <option value="اليوم: 8:00 مساءً - 10:30 مساءً">اليوم: 8:00 مساءً - 10:30 مساءً</option>
-                  </select>
-                </div>
-                <div>
+                <div class="form-group-full">
                   <label for="ord-payment" class="form-label">طريقة الدفع</label>
                   <select id="ord-payment" class="form-select">
                     <option value="الدفع عند الاستلام (كاش)">الدفع عند الاستلام (كاش)</option>
@@ -675,50 +652,12 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    // GPS Location Capture
-    const gpsBtn = document.getElementById('ord-gps-btn');
-    const gpsStatus = document.getElementById('ord-gps-status');
-    const mapsInput = document.getElementById('ord-maps-link');
-    gpsBtn.addEventListener('click', () => {
-      if (!navigator.geolocation) {
-        gpsStatus.style.display = 'inline-flex';
-        gpsStatus.style.color = '#B45309';
-        gpsStatus.textContent = 'المتصفح لا يدعم تحديد الموقع التلقائي، يرجى اختيار المنطقة وكتابة العنوان.';
-        return;
-      }
-      gpsBtn.disabled = true;
-      gpsBtn.textContent = 'جاري تحديد موقعك...';
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          const lat = pos.coords.latitude.toFixed(6);
-          const lng = pos.coords.longitude.toFixed(6);
-          const url = `https://maps.google.com/?q=${lat},${lng}`;
-          mapsInput.value = url;
-          gpsBtn.disabled = false;
-          gpsBtn.textContent = '✓ تم تحديث الموقع';
-          gpsStatus.style.display = 'inline-flex';
-          gpsStatus.style.color = 'var(--fresh-green)';
-          gpsStatus.innerHTML = `✓ تم التقاط إحداثيات موقعك بنجاح (<a href="${url}" target="_blank" rel="noopener" style="text-decoration: underline;">معاينة على الخريطة</a>)`;
-        },
-        () => {
-          gpsBtn.disabled = false;
-          gpsBtn.textContent = '📍 تحديد موقعي الحالي';
-          gpsStatus.style.display = 'inline-flex';
-          gpsStatus.style.color = '#B45309';
-          gpsStatus.textContent = 'تعذر الوصول للموقع التلقائي. يمكنك لصق رابط خرائط جوجل أو كتابة العنوان يدوياً.';
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
-      );
-    });
-
     // Submit & Show Final Receipt or Redirect to MEPS
     ordSubmitBtn.addEventListener('click', async () => {
       const name = document.getElementById('ord-name').value.trim();
       const phone = document.getElementById('ord-phone').value.trim();
       const area = document.getElementById('ord-area').value;
       const address = document.getElementById('ord-address').value.trim();
-      const mapsLink = document.getElementById('ord-maps-link').value.trim();
-      const prefTime = document.getElementById('ord-time').value;
       const payment = document.getElementById('ord-payment').value;
       const email = (document.getElementById('ord-email') || {}).value?.trim() || '';
       const notes = document.getElementById('ord-notes').value.trim();
@@ -769,8 +708,7 @@ document.addEventListener('DOMContentLoaded', () => {
             flow: 'order',
             orderId,
             orderType: currentOrderType,
-            customer: { name, phone, email, area, address, locationText, mapsLink },
-            prefTime,
+            customer: { name, phone, email, area, address, locationText },
             needCutlery,
             notes,
             items: snapshot,
@@ -805,8 +743,6 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="summary-row"><span>العميل:</span><span>${escapeHtml(name)}</span></div>
         <div class="summary-row"><span>الهاتف:</span><span dir="ltr">${escapeHtml(phone)}</span></div>
         <div class="summary-row"><span>الموقع:</span><span>${escapeHtml(locationText)}</span></div>
-        ${mapsLink && currentOrderType === 'delivery' ? `<div class="summary-row"><span>خريطة الموقع:</span><a href="${escapeHtml(mapsLink)}" target="_blank" rel="noopener" style="color: var(--fresh-green); font-weight: 700; text-decoration: underline;">فتح الموقع على الخريطة</a></div>` : ''}
-        <div class="summary-row"><span>الوقت المفضل:</span><span>${escapeHtml(prefTime)}</span></div>
         <div class="summary-row"><span>أدوات الطعام:</span><span>${needCutlery ? 'نعم (مع أدوات طعام ومناديل)' : 'لا، بدون أدوات طعام'}</span></div>
         <div class="summary-row"><span>طريقة الدفع:</span><span>${escapeHtml(payment)}</span></div>
         ${notes ? `<div class="summary-row"><span>ملاحظات الطلب:</span><span>${escapeHtml(notes)}</span></div>` : ''}
@@ -831,8 +767,6 @@ document.addEventListener('DOMContentLoaded', () => {
         `الهاتف: ${phone}\n` +
         `نوع الطلب: ${currentOrderType === 'pickup' ? 'استلام من الفرع' : 'توصيل'}\n` +
         `الموقع: ${locationText}\n` +
-        (mapsLink && currentOrderType === 'delivery' ? `رابط الخريطة: ${mapsLink}\n` : '') +
-        `الوقت المفضل: ${prefTime}\n` +
         `أدوات الطعام: ${needCutlery ? 'نعم' : 'لا'}\n` +
         `طريقة الدفع: ${payment}\n` +
         (notes ? `ملاحظات على الطلب: ${notes}\n` : '') +
@@ -1128,8 +1062,12 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================
-  // 5. Menu Card Builder & Event Delegation
+  // 5. Menu Card Builder, Meal Popup Modal & Event Delegation
   // ==========================================
+  let activeMealModalItemId = null;
+  let mealModalSizeCode = 'M';
+  let mealModalQty = 1;
+
   function createMenuItemCardHtml(item, showCategoryTag = false) {
     const activeSizeCode = selectedSizeByItem[item.id] || item.sizes[0].code;
     const activeSize = item.sizes.find(s => s.code === activeSizeCode) || item.sizes[0];
@@ -1152,14 +1090,23 @@ document.addEventListener('DOMContentLoaded', () => {
            + أضف للطلب
          </button>`;
 
+    const kcalBadge = item.macros?.kcal
+      ? `<span class="menu-item-kcal-badge">${Math.round(item.macros.kcal)} سعرة</span>`
+      : '';
+
     return `
       <div class="menu-item-card ${qty > 0 ? 'in-cart' : ''}" data-item-id="${item.id}">
-        <div>
+        <button type="button" class="menu-item-media js-open-meal-modal" data-id="${item.id}" aria-label="عرض تفاصيل ${escapeHtml(item.name)}">
+          <img src="${escapeHtml(item.img || 'assets/images/variety_chicken.jpg')}" alt="${escapeHtml(item.name)}" class="menu-item-photo" loading="lazy">
+          ${kcalBadge}
+          <span class="menu-item-zoom-hint">عرض التفاصيل</span>
+        </button>
+        <div class="menu-item-body">
           <div class="menu-item-top">
-            <div class="menu-item-name">${escapeHtml(item.name)}</div>
+            <button type="button" class="menu-item-name menu-item-name-btn js-open-meal-modal" data-id="${item.id}">${escapeHtml(item.name)}</button>
             ${showCategoryTag ? `<span class="menu-item-cat-tag">${escapeHtml(item.categoryAr)}</span>` : ''}
           </div>
-          <div class="menu-size-pills" style="margin-top: 10px;">
+          <div class="menu-size-pills" style="margin-top: 8px;">
             ${sizePillsHtml}
           </div>
         </div>
@@ -1171,14 +1118,175 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
+  function ensureMealDetailModal() {
+    let modal = document.getElementById('meal-detail-modal');
+    if (modal) return modal;
+
+    modal = document.createElement('div');
+    modal.id = 'meal-detail-modal';
+    modal.className = 'modal-overlay';
+    modal.setAttribute('aria-hidden', 'true');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-labelledby', 'meal-modal-title');
+    modal.innerHTML = `
+      <div class="checkout-modal-card meal-detail-card">
+        <div class="meal-modal-hero">
+          <img id="meal-modal-img" src="assets/images/variety_chicken.jpg" alt="" class="meal-modal-photo">
+          <span id="meal-modal-cat" class="meal-modal-cat-pill"></span>
+          <button type="button" class="meal-modal-close-btn" id="meal-modal-close-btn" aria-label="إغلاق تفاصيل الوجبة">✕</button>
+        </div>
+        <div class="modal-body meal-modal-body">
+          <h3 id="meal-modal-title" class="meal-modal-title font-en"></h3>
+          <p id="meal-modal-desc" class="meal-modal-desc"></p>
+          <div id="meal-modal-macros" class="meal-modal-macros"></div>
+
+          <div class="meal-modal-section">
+            <div class="meal-modal-label">اختر الحجم</div>
+            <div id="meal-modal-sizes" class="meal-modal-sizes"></div>
+          </div>
+
+          <div class="meal-modal-controls-row">
+            <div>
+              <div class="meal-modal-label">الكمية</div>
+              <div class="inline-qty-stepper meal-modal-stepper">
+                <button type="button" class="inline-qty-btn" id="meal-modal-qty-minus">−</button>
+                <span class="inline-qty-val" id="meal-modal-qty-val">1</span>
+                <button type="button" class="inline-qty-btn" id="meal-modal-qty-plus">+</button>
+              </div>
+            </div>
+            <div style="flex: 1; min-width: 180px;">
+              <label for="meal-modal-note" class="meal-modal-label">ملاحظة للوجبة (اختياري)</label>
+              <input type="text" id="meal-modal-note" class="form-input meal-modal-note-input" placeholder="مثال: الصوص على جنب، بدون بصل...">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer meal-modal-footer">
+          <button type="button" class="btn btn-lime btn-lg" id="meal-modal-add-btn" style="width: 100%;"></button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    document.getElementById('meal-modal-close-btn').addEventListener('click', closeMealDetailModal);
+    modal.addEventListener('click', e => {
+      if (e.target === modal) closeMealDetailModal();
+    });
+
+    document.getElementById('meal-modal-qty-minus').addEventListener('click', () => {
+      if (mealModalQty > 1) {
+        mealModalQty -= 1;
+        syncMealModalState();
+      }
+    });
+    document.getElementById('meal-modal-qty-plus').addEventListener('click', () => {
+      mealModalQty += 1;
+      syncMealModalState();
+    });
+
+    document.getElementById('meal-modal-add-btn').addEventListener('click', () => {
+      if (!activeMealModalItemId) return;
+      const note = (document.getElementById('meal-modal-note')?.value || '').trim();
+      addToCart(activeMealModalItemId, mealModalSizeCode, mealModalQty, note);
+      closeMealDetailModal();
+    });
+
+    return modal;
+  }
+
+  function syncMealModalState() {
+    const item = itemById[activeMealModalItemId];
+    if (!item) return;
+    const sizeObj = item.sizes.find(s => s.code === mealModalSizeCode) || item.sizes[0];
+
+    document.getElementById('meal-modal-qty-val').textContent = mealModalQty;
+    const addBtn = document.getElementById('meal-modal-add-btn');
+    const total = sizeObj.price * mealModalQty;
+    addBtn.textContent = `+ أضف إلى السلة • ${formatJD(total)}`;
+
+    const sizesEl = document.getElementById('meal-modal-sizes');
+    sizesEl.innerHTML = item.sizes.map(s => `
+      <button type="button" class="size-option-btn js-meal-modal-size ${s.code === sizeObj.code ? 'selected' : ''}" data-size="${s.code}">
+        <span>${escapeHtml(s.label)}</span>
+        <span class="size-option-price">${s.price.toFixed(2)} د.أ</span>
+      </button>
+    `).join('');
+
+    sizesEl.querySelectorAll('.js-meal-modal-size').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mealModalSizeCode = btn.getAttribute('data-size');
+        selectedSizeByItem[item.id] = mealModalSizeCode;
+        syncVisibleMenuCards();
+        syncMealModalState();
+      });
+    });
+  }
+
+  function openMealDetailModal(itemId) {
+    const item = itemById[itemId];
+    if (!item) return;
+
+    const modal = ensureMealDetailModal();
+    activeMealModalItemId = item.id;
+    mealModalSizeCode = selectedSizeByItem[item.id] || item.sizes[0].code;
+    mealModalQty = 1;
+
+    const imgEl = document.getElementById('meal-modal-img');
+    imgEl.src = item.img || 'assets/images/variety_chicken.jpg';
+    imgEl.alt = item.name;
+    document.getElementById('meal-modal-cat').textContent = item.categoryAr;
+    document.getElementById('meal-modal-title').textContent = item.name;
+
+    const descEl = document.getElementById('meal-modal-desc');
+    if (item.desc) {
+      descEl.textContent = item.desc;
+      descEl.style.display = 'block';
+    } else {
+      descEl.textContent = '';
+      descEl.style.display = 'none';
+    }
+
+    const macrosEl = document.getElementById('meal-modal-macros');
+    if (item.macros && (item.macros.kcal != null || item.macros.pro != null)) {
+      const m = item.macros;
+      macrosEl.innerHTML = `
+        ${m.kcal != null ? `<div class="macro-chip"><span>السعرات</span><strong>${m.kcal} kcal</strong></div>` : ''}
+        ${m.pro != null ? `<div class="macro-chip"><span>البروتين</span><strong>${m.pro} g</strong></div>` : ''}
+        ${m.cho != null ? `<div class="macro-chip"><span>الكارب</span><strong>${m.cho} g</strong></div>` : ''}
+        ${m.fat != null ? `<div class="macro-chip"><span>الدهون</span><strong>${m.fat} g</strong></div>` : ''}
+      `;
+      macrosEl.style.display = 'grid';
+    } else {
+      macrosEl.innerHTML = '';
+      macrosEl.style.display = 'none';
+    }
+
+    const existingLine = cart.find(l => l.cartKey === `${item.id}__${mealModalSizeCode}`);
+    document.getElementById('meal-modal-note').value = existingLine?.note || '';
+
+    syncMealModalState();
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeMealDetailModal() {
+    const modal = document.getElementById('meal-detail-modal');
+    if (!modal || !modal.classList.contains('open')) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
   // Single event delegation handler for all menu grids
   document.addEventListener('click', e => {
-    const sizeBtn = e.target.closest('.size-option-btn');
+    const sizeBtn = e.target.closest('.size-option-btn:not(.js-meal-modal-size)');
     if (sizeBtn) {
       const itemId = sizeBtn.getAttribute('data-item');
       const sizeCode = sizeBtn.getAttribute('data-size');
-      selectedSizeByItem[itemId] = sizeCode;
-      syncVisibleMenuCards();
+      if (itemId && sizeCode) {
+        selectedSizeByItem[itemId] = sizeCode;
+        syncVisibleMenuCards();
+      }
       return;
     }
 
@@ -1199,6 +1307,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const key = `${minusBtn.getAttribute('data-id')}__${minusBtn.getAttribute('data-size')}`;
       updateCartQty(key, -1);
       return;
+    }
+
+    const modalTrigger = e.target.closest('.js-open-meal-modal');
+    if (modalTrigger) {
+      openMealDetailModal(modalTrigger.getAttribute('data-id'));
+      return;
+    }
+
+    const cardEl = e.target.closest('.menu-item-card[data-item-id]');
+    if (cardEl && !e.target.closest('button, a, input, select, textarea')) {
+      openMealDetailModal(cardEl.getAttribute('data-item-id'));
     }
   });
 
@@ -2002,6 +2121,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       closeMobileNav();
+      closeMealDetailModal();
       closeCartDrawer();
       closeOrderCheckoutModal();
       closeCheckoutModal();
