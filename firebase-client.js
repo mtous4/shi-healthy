@@ -2,7 +2,7 @@
   'use strict';
 
   const FIREBASE_CONFIG = {
-    apiKey: 'AIzaSyBer8GiHrRkkkXA0ers-8FquXxzfqDBNSQ',
+    apiKey: 'AIzaSyBer8GiHrRKkkXAOers-8FquXxzfqDBNSQ',
     appId: '1:343030044622:web:24579294892e67bb2a3d9f',
     messagingSenderId: '343030044622',
     projectId: 'shi-415e4',
@@ -153,7 +153,7 @@
     }
     try {
       const [mealsSnap, zonesSnap, settingsDoc] = await Promise.all([
-        fb.db.collection('meals').get(),
+        fb.db.collection('website_meals').get(),
         fb.db.collection('delivery_zones').get(),
         fb.db.collection('settings').doc('website_config').get().catch(() => null)
       ]);
@@ -381,7 +381,7 @@
     const basePrice = item.sizes && item.sizes[0] ? Number(item.sizes[0].price) : Number(item.price || 0);
     const largeSize = item.sizes && item.sizes.length > 1 ? item.sizes[1] : null;
     const m = item.macros || {};
-    await fb.db.collection('meals').doc(item.id).set({
+    await fb.db.collection('website_meals').doc(item.id).set({
       id: item.id,
       name: item.name,
       description: item.desc || item.description || '',
@@ -434,14 +434,14 @@
       updatedAtIso: new Date().toISOString()
     };
 
-    await fb.db.collection('meals').doc(docId).set(docPayload, { merge: true });
+    await fb.db.collection('website_meals').doc(docId).set(docPayload, { merge: true });
     return docPayload;
   }
 
   async function deleteMealFromMenu(mealId) {
     const fb = ensureFirebase();
     if (!fb || !fb.db) throw new Error('Firestore غير متاح');
-    await fb.db.collection('meals').doc(mealId).set({
+    await fb.db.collection('website_meals').doc(mealId).set({
       id: mealId,
       isAvailable: false,
       isDeleted: true,
@@ -453,7 +453,7 @@
     const fb = ensureFirebase();
     if (!fb || !fb.db) throw new Error('Firestore غير متاح');
     const list = items || global.SHI_MENU_ITEMS || global.MENU_ITEMS || [];
-    const existingSnap = await fb.db.collection('meals').get();
+    const existingSnap = await fb.db.collection('website_meals').get();
     const existingIds = new Set(existingSnap.docs.map(d => d.id));
     const missing = list.filter(it => !existingIds.has(it.id));
     if (missing.length === 0) return 0;
@@ -464,7 +464,7 @@
       const batch = fb.db.batch();
       const chunk = missing.slice(i, i + 400);
       chunk.forEach(item => {
-        const ref = fb.db.collection('meals').doc(item.id);
+        const ref = fb.db.collection('website_meals').doc(item.id);
         const basePrice = item.sizes && item.sizes[0] ? Number(item.sizes[0].price) : 0;
         const largePrice = item.sizes && item.sizes.length > 1 ? Number(item.sizes[1].price) : null;
         const m = item.macros || {};
