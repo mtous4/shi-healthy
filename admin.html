@@ -97,7 +97,6 @@
             <p style="font-size: 0.85rem; color: var(--text-muted);">تشغيل/إيقاف أي وجبة فوراً، تعديل الأسعار، إضافة وجبات أو كارب جديد، أو حذف صنف.</p>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button type="button" id="admin-sync-seed-btn" class="btn btn-secondary btn-sm">مزامنة المنيو الكامل إلى Firestore</button>
             <button type="button" id="admin-open-add-meal-btn" class="btn btn-lime btn-sm">+ إضافة وجبة / كارب جديد</button>
           </div>
         </div>
@@ -125,8 +124,19 @@
                 <input type="number" step="0.05" min="0" id="meal-large-price-input" class="form-input">
               </div>
               <div class="form-group">
-                <label class="form-label" for="meal-img-input">رابط الصورة (مسار محلي أو URL)</label>
-                <input type="text" id="meal-img-input" class="form-input" placeholder="assets/images/variety_chicken.jpg" dir="ltr">
+                <label class="form-label">صورة الوجبة (إضافة أو حذف)</label>
+                <input type="hidden" id="meal-img-input">
+                <input type="file" id="meal-img-file" accept="image/*" style="display: none;">
+                <div class="admin-img-uploader">
+                  <div class="admin-img-preview-box">
+                    <img id="meal-img-preview" src="" alt="معاينة الصورة" style="display: none;">
+                    <span id="meal-img-empty-text">بدون صورة</span>
+                  </div>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" id="meal-img-upload-btn" class="btn btn-primary btn-sm">رفع / اختيار صورة</button>
+                    <button type="button" id="meal-img-remove-btn" class="btn btn-secondary btn-sm" style="color: #B42318;">حذف الصورة</button>
+                  </div>
+                </div>
               </div>
               <div class="form-group">
                 <label class="form-label" for="meal-kcal-input">السعرات الحرارية (اختياري)</label>
@@ -165,6 +175,7 @@
           <table class="admin-table">
             <thead>
               <tr>
+                <th>الصورة</th>
                 <th>الصنف</th>
                 <th>القسم</th>
                 <th>السعر</th>

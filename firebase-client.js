@@ -51,6 +51,11 @@
     const cho = data.carbs !== undefined && data.carbs !== null ? Number(data.carbs) : null;
     const fat = data.fat !== undefined && data.fat !== null ? Number(data.fat) : null;
     const descText = String(data.description || data.desc || '').trim();
+    const hasImageField = Object.prototype.hasOwnProperty.call(data, 'imagePath') ||
+      Object.prototype.hasOwnProperty.call(data, 'img');
+    const resolvedImg = hasImageField
+      ? String(data.imagePath !== undefined ? data.imagePath : (data.img || '')).trim()
+      : null;
 
     return {
       id: data.id || docId,
@@ -65,7 +70,8 @@
       protein: pro,
       carbs: cho,
       fat,
-      img: String(data.imagePath || data.img || '').trim(),
+      hasImageField,
+      img: resolvedImg,
       sizes,
       supportsCarb: Boolean(data.supportsCarb || ['chicken-meal', 'meat-meal', 'fish-meal', 'bbq', 'vegetarian'].includes(categoryId)),
       isAvailable: data.isAvailable !== false
@@ -117,13 +123,14 @@
             cho: mapped.carbs !== null ? mapped.carbs : prevMacros.cho ?? null,
             fat: mapped.fat !== null ? mapped.fat : prevMacros.fat ?? null
           },
-          img: mapped.img || existing.img,
+          img: mapped.hasImageField ? mapped.img : existing.img,
           sizes: mapped.sizes && mapped.sizes.length ? mapped.sizes : existing.sizes,
           supportsCarb: mapped.supportsCarb,
           isAvailable: mapped.isAvailable
         });
         updated += 1;
       } else {
+        mapped.img = mapped.img || '';
         itemsList.unshift(mapped);
         existingById[mapped.id] = mapped;
         added += 1;
@@ -381,6 +388,7 @@
     const basePrice = item.sizes && item.sizes[0] ? Number(item.sizes[0].price) : Number(item.price || 0);
     const largeSize = item.sizes && item.sizes.length > 1 ? item.sizes[1] : null;
     const m = item.macros || {};
+    const imgVal = String(item.img !== undefined && item.img !== null ? item.img : (item.imagePath || '')).trim();
     await fb.db.collection('website_meals').doc(item.id).set({
       id: item.id,
       name: item.name,
@@ -394,7 +402,8 @@
       fat: m.fat !== undefined ? m.fat : (item.fat !== undefined ? item.fat : null),
       price: basePrice,
       largePrice: largeSize ? Number(largeSize.price) : null,
-      imagePath: item.img || item.imagePath || '',
+      imagePath: imgVal,
+      img: imgVal,
       supportsCarb: Boolean(item.supportsCarb),
       isAvailable: Boolean(isAvailable),
       isDeleted: false,
@@ -413,6 +422,7 @@
     const catMatch = categories.find(c => c.id === categoryId);
     const categoryAr = mealData.categoryAr || (catMatch ? (catMatch.ar || catMatch.nameAr) : 'أصناف إضافية');
     const isSalad = categoryId === 'salads';
+    const imgVal = String(mealData.img !== undefined && mealData.img !== null ? mealData.img : '').trim();
 
     const docPayload = {
       id: docId,
@@ -427,7 +437,8 @@
       fat: mealData.fat !== '' && mealData.fat !== null && mealData.fat !== undefined ? Number(mealData.fat) : null,
       price: Number(mealData.price || 0),
       largePrice: isSalad && mealData.largePrice ? Number(mealData.largePrice) : null,
-      imagePath: String(mealData.img || '').trim(),
+      imagePath: imgVal,
+      img: imgVal,
       supportsCarb: Boolean(mealData.supportsCarb),
       isAvailable: mealData.isAvailable !== false,
       isDeleted: false,

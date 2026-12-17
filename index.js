@@ -1141,10 +1141,14 @@ document.addEventListener('DOMContentLoaded', () => {
       ? `<span class="menu-item-kcal-badge">${Math.round(item.macros.kcal)} سعرة</span>`
       : '';
 
+    const mediaHtml = item.img
+      ? `<img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.name)}" class="menu-item-photo" loading="lazy">`
+      : `<div class="menu-item-no-photo"><span>لا توجد صورة</span></div>`;
+
     return `
       <div class="menu-item-card ${qty > 0 ? 'in-cart' : ''}" data-item-id="${item.id}">
         <button type="button" class="menu-item-media js-open-meal-modal" data-id="${item.id}" aria-label="عرض تفاصيل ${escapeHtml(item.name)}">
-          <img src="${escapeHtml(item.img || 'assets/images/variety_chicken.jpg')}" alt="${escapeHtml(item.name)}" class="menu-item-photo" loading="lazy">
+          ${mediaHtml}
           ${kcalBadge}
           <span class="menu-item-zoom-hint">عرض التفاصيل</span>
         </button>
@@ -1332,7 +1336,13 @@ document.addEventListener('DOMContentLoaded', () => {
     mealModalCarbId = '';
 
     const imgEl = document.getElementById('meal-modal-img');
-    imgEl.src = item.img || 'assets/images/variety_chicken.jpg';
+    if (item.img) {
+      imgEl.src = item.img;
+      imgEl.classList.remove('is-empty');
+    } else {
+      imgEl.src = 'assets/logo.png';
+      imgEl.classList.add('is-empty');
+    }
     imgEl.alt = item.name;
     document.getElementById('meal-modal-cat').textContent = item.categoryAr;
     document.getElementById('meal-modal-title').textContent = item.name;

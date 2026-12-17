@@ -238,8 +238,12 @@ document.addEventListener('DOMContentLoaded', () => {
         ? `وسط ${item.sizes[0].price.toFixed(2)} / كبير ${item.sizes[1].price.toFixed(2)} د.أ`
         : `${item.sizes[0].price.toFixed(2)} د.أ`;
       const isAvail = item.isAvailable !== false;
+      const thumbHtml = item.img
+        ? `<img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.name)}" class="admin-meal-thumb" loading="lazy">`
+        : `<span class="admin-meal-no-thumb">بدون صورة</span>`;
       return `
         <tr>
+          <td>${thumbHtml}</td>
           <td>
             <strong class="font-en">${escapeHtml(item.name)}</strong>
             ${item.supportsCarb ? '<br><small style="color: var(--fresh-green);">يدعم إضافة كارب</small>' : ''}
@@ -303,6 +307,59 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  function syncMealImgPreview() {
+    const val = (document.getElementById('meal-img-input')?.value || '').trim();
+    const imgEl = document.getElementById('meal-img-preview');
+    const emptyEl = document.getElementById('meal-img-empty-text');
+    const removeBtn = document.getElementById('meal-img-remove-btn');
+    if (imgEl && emptyEl) {
+      if (val) {
+        imgEl.src = val;
+        imgEl.style.display = 'block';
+        emptyEl.style.display = 'none';
+      } else {
+        imgEl.removeAttribute('src');
+        imgEl.style.display = 'none';
+        emptyEl.style.display = 'inline';
+      }
+    }
+    if (removeBtn) {
+      removeBtn.style.display = val ? 'inline-flex' : 'none';
+    }
+  }
+
+  function compressImageFileToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('تعذر قراءة ملف الصورة.'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('ملف الصورة غير صالح.'));
+        img.onload = () => {
+          const maxW = 720;
+          const maxH = 540;
+          const scale = Math.min(1, maxW / img.width, maxH / img.height);
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          let dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          if (dataUrl.length > 350000) {
+            dataUrl = canvas.toDataURL('image/jpeg', 0.58);
+          }
+          resolve(dataUrl);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   function openMealEditor(mealId) {
     const card = document.getElementById('admin-meal-form-card');
     const titleEl = document.getElementById('admin-meal-form-title');
@@ -313,7 +370,10 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('meal-cat-select').value = item ? item.categoryId : (MENU_CATEGORIES[0]?.id || 'chicken-meal');
     document.getElementById('meal-price-input').value = item && item.sizes[0] ? item.sizes[0].price : '';
     document.getElementById('meal-large-price-input').value = item && item.sizes.length > 1 ? item.sizes[1].price : '';
-    document.getElementById('meal-img-input').value = item ? (item.img || '') : 'assets/images/variety_chicken.jpg';
+    document.getElementById('meal-img-input').value = item ? (item.img || '') : '';
+    const fileInput = document.getElementById('meal-img-file');
+    if (fileInput) fileInput.value = '';
+    syncMealImgPreview();
     document.getElementById('meal-kcal-input').value = item && item.macros?.kcal ? item.macros.kcal : '';
     document.getElementById('meal-desc-input').value = item ? (item.desc || item.description || '') : '';
     document.getElementById('meal-available-check').checked = item ? item.isAvailable !== false : true;
@@ -377,13 +437,29 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('admin-meal-form-card').style.display = 'none';
   });
 
-  document.getElementById('admin-sync-seed-btn')?.addEventListener('click', async () => {
+  document.getElementById('meal-img-upload-btn')?.addEventListener('click', () => {
+    document.getElementById('meal-img-file')?.click();
+  });
+
+  document.getElementById('meal-img-file')?.addEventListener('change', async e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
     try {
-      const count = await FB.syncSeedMealsToFirestore(MENU_ITEMS);
-      showAdminToast(count > 0 ? `تمت مزامنة ${count} صنف إلى Firestore بنجاح.` : 'جميع أصناف المنيو متزامنة بالفعل.');
+      const dataUrl = await compressImageFileToDataUrl(file);
+      document.getElementById('meal-img-input').value = dataUrl;
+      syncMealImgPreview();
+      showAdminToast('تم تجهيز الصورة — اضغط حفظ التغييرات لتثبيتها بالموقع.');
     } catch (err) {
-      showAdminToast('فشلت المزامنة: ' + (err.message || ''));
+      showAdminToast(err.message || 'تعذر معالجة الصورة.');
     }
+  });
+
+  document.getElementById('meal-img-remove-btn')?.addEventListener('click', () => {
+    document.getElementById('meal-img-input').value = '';
+    const fileInput = document.getElementById('meal-img-file');
+    if (fileInput) fileInput.value = '';
+    syncMealImgPreview();
+    showAdminToast('تمت إزالة الصورة — اضغط حفظ التغييرات لتطبيق الحذف.');
   });
 
   document.getElementById('admin-meal-form')?.addEventListener('submit', async e => {
