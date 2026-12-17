@@ -52,7 +52,7 @@
       <div class="mobile-nav-tagline"><span class="mobile-nav-tagline-dot"></span><span>منيو مباشر + اشتراكات صحية يومية في عمّان</span></div>
       <ul class="mobile-links">
         <li><a href="index.html"><span class="mobile-link-inner"><span class="mobile-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span><span>الرئيسية</span></span><span class="mobile-link-arrow">‹</span></a></li>
-        <li><a href="meals.html"><span class="mobile-link-inner"><span class="mobile-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2v6a3 3 0 0 1-3 3 3 3 0 0 1-3-3V2"></path><path d="M15 11v11"></path><path d="M6 2v10a3 3 0 0 0 3 3h1v7"></path><path d="M9 2a3 3 0 0 0-3 3v4"></path></svg></span><span>المنيو الكامل والطلب (346 صنف)</span></span><span class="mobile-link-arrow">‹</span></a></li>
+        <li><a href="meals.html"><span class="mobile-link-inner"><span class="mobile-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2v6a3 3 0 0 1-3 3 3 3 0 0 1-3-3V2"></path><path d="M15 11v11"></path><path d="M6 2v10a3 3 0 0 0 3 3h1v7"></path><path d="M9 2a3 3 0 0 0-3 3v4"></path></svg></span><span>المنيو الكامل والطلب (243 صنف)</span></span><span class="mobile-link-arrow">‹</span></a></li>
         <li><a href="subscriptions.html" class="active"><span class="mobile-link-inner"><span class="mobile-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span><span>باقات الاشتراكات والأسعار</span></span><span class="mobile-link-arrow">‹</span></a></li>
         <li><a href="why-us.html"><span class="mobile-link-inner"><span class="mobile-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg></span><span>ليش شِ هيلثي؟ والأهداف</span></span><span class="mobile-link-arrow">‹</span></a></li>
         <li><a href="how-it-works.html"><span class="mobile-link-inner"><span class="mobile-link-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></span><span>كيف بنشتغل والتوصيل</span></span><span class="mobile-link-arrow">‹</span></a></li>
@@ -198,13 +198,13 @@
         </div>
 
         <div class="subscription-note">
-          <p><strong>ملاحظة هامة:</strong> أسعار الاشتراكات لا تشمل التوصيل. تكلفة التوصيل تعتمد على منطقة التوصيل داخل عمّان، وتتوفر أحيانًا عروض توصيل مجاني على بعض الاشتراكات الشهرية.</p>
+          <p id="subscription-delivery-note-text"><strong>ملاحظة التوصيل للاشتراكات:</strong> أسعار توصيل الاشتراكات الشهرية والأسبوعية تختلف عن توصيل الطلبات الفردية المباشرة، وتُحتسب حسب جدول توصيل الاشتراكات المعتمد لكل منطقة في عمّان.</p>
         </div>
 
         <div style="margin-top: 28px; background-color: #ffffff; border-radius: var(--radius-xl); padding: 30px; border: 1.5px solid var(--border-green); display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
           <div>
             <h3 style="margin-bottom: 4px;">بدك تجرب وجبة واحدة قبل الاشتراك؟</h3>
-            <p style="color: var(--text-muted); font-size: 0.98rem;">اطلب أي وجبة مباشرة من المنيو الكامل (346+ صنف) بدون أي التزام باشتراك.</p>
+            <p style="color: var(--text-muted); font-size: 0.98rem;">اطلب أي وجبة مباشرة من المنيو الكامل (243+ صنف) بدون أي التزام باشتراك.</p>
           </div>
           <a href="meals.html" class="btn btn-primary">تصفح المنيو واطلب الآن ←</a>
         </div>
@@ -223,7 +223,7 @@
   <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-brand"><div class="footer-logo-row"><img src="assets/images/shi_healthy_logo.png" alt="شِ هيلثي" class="footer-logo-img"><div><div class="footer-brand-title">شِ هيلثي | Shi Healthy</div><div style="font-size: 0.85rem; color: var(--lime-accent);">Healthy? اه. حرمان؟ لا.</div></div></div><p class="footer-brand-desc">أكل صحي، زاكي، ومتوازن... بالطلب المباشر أو الاشتراك اليومي في الأردن.</p></div>
-      <div class="footer-col"><h4>صفحات الموقع</h4><ul class="footer-links-list"><li><a href="index.html">الرئيسية</a></li><li><a href="meals.html">المنيو الكامل والطلب</a></li><li><a href="subscriptions.html">الاشتراكات والأسعار</a></li><li><a href="why-us.html">ليش شِ هيلثي؟ والأهداف</a></li><li><a href="how-it-works.html">كيف بنشتغل والتوصيل</a></li><li><a href="reviews-faq.html">آراء العملاء والأسئلة الشائعة</a></li></ul></div>
+      <div class="footer-col"><h4>صفحات الموقع</h4><ul class="footer-links-list"><li><a href="index.html">الرئيسية</a></li><li><a href="meals.html">المنيو الكامل والطلب</a></li><li><a href="subscriptions.html">الاشتراكات والأسعار</a></li><li><a href="why-us.html">ليش شِ هيلثي؟ والأهداف</a></li><li><a href="how-it-works.html">كيف بنشتغل والتوصيل</a></li><li><a href="reviews-faq.html">آراء العملاء والأسئلة الشائعة</a></li><li><a href="admin.html">لوحة الإدارة</a></li></ul></div>
       <div class="footer-col"><h4>معلومات التواصل</h4><div class="footer-contact-info"><div class="footer-contact-row"><div><strong>رقم الهاتف:</strong><br><a href="tel:0770071023" dir="ltr">0770071023</a></div></div><div class="footer-contact-row"><div><strong>الموقع:</strong><br>شفا بدران، شارع العرب، عمّان</div></div><div class="footer-contact-row"><div><strong>انستغرام:</strong><br><a href="https://instagram.com" target="_blank" rel="noopener">@shihealthy.jo</a></div></div></div></div>
     </div>
     <div class="container footer-bottom"><div>جميع الحقوق محفوظة © 2026 شِ هيلثي | Shi Healthy</div><div>Healthy food that fits real life</div></div>
@@ -243,26 +243,25 @@
       <div class="modal-header"><h3 id="modal-step-title">طلب اشتراك جديد</h3><button class="modal-close-btn" id="modal-close-btn" aria-label="إغلاق النافذة">✕</button></div>
       <div class="stepper-progress-bar">
         <div class="step-indicator active" data-step="1"><div class="step-circle">1</div><span class="step-label">الاشتراك</span></div>
-        <div class="step-indicator" data-step="2"><div class="step-circle">2</div><span class="step-label">الوجبات</span></div>
-        <div class="step-indicator" data-step="3"><div class="step-circle">3</div><span class="step-label">البيانات</span></div>
-        <div class="step-indicator" data-step="4"><div class="step-circle">4</div><span class="step-label">الدفع</span></div>
-        <div class="step-indicator" data-step="5"><div class="step-circle">5</div><span class="step-label">التأكيد</span></div>
+        <div class="step-indicator" data-step="2"><div class="step-circle">2</div><span class="step-label">البيانات</span></div>
+        <div class="step-indicator" data-step="3"><div class="step-circle">3</div><span class="step-label">الدفع</span></div>
+        <div class="step-indicator" data-step="4"><div class="step-circle">4</div><span class="step-label">التأكيد</span></div>
       </div>
       <div class="modal-body">
         <div class="checkout-step-panel active" data-step="1"><h4 style="font-size: 1.15rem; margin-bottom: 6px;">الخطوة 1: حدد نوع الاشتراك</h4><div class="modal-plans-list" id="modal-plans-list-container"></div></div>
-        <div class="checkout-step-panel" data-step="2"><h4 style="font-size: 1.15rem; margin-bottom: 6px;">الخطوة 2: اختار وجباتك المفضلة</h4><div class="meals-counter-bar" id="modal-meals-counter-bar"></div><div class="meals-selection-grid" id="modal-meals-grid"></div></div>
-        <div class="checkout-step-panel" data-step="3">
-          <h4 style="font-size: 1.15rem; margin-bottom: 6px;">الخطوة 3: بيانات التوصيل والتواصل</h4>
+        <div class="checkout-step-panel" data-step="2">
+          <h4 style="font-size: 1.15rem; margin-bottom: 6px;">الخطوة 2: بيانات التوصيل والتواصل</h4>
+          <p class="js-sub-delivery-note" style="font-size: 0.86rem; color: var(--fresh-green); font-weight: 700; margin-bottom: 8px;">تختلف رسوم توصيل الاشتراكات عن توصيل الطلبات المباشرة وتُحسب حسب المنطقة.</p>
           <div class="lead-form-grid" style="margin-top: 10px;">
             <div><label for="cust-name" class="form-label">الاسم الكامل *</label><input type="text" id="cust-name" class="form-input" placeholder="اسمك الكريم" required></div>
             <div><label for="cust-phone" class="form-label">رقم الهاتف *</label><input type="tel" id="cust-phone" class="form-input" placeholder="07XXXXXXXX" dir="ltr" required></div>
-            <div><label for="cust-area" class="form-label">المنطقة في عمّان *</label><select id="cust-area" class="form-select" required><option value="">-- اختار منطقتك --</option></select></div>
+            <div><label for="cust-area" class="form-label">المنطقة في عمّان *</label><select id="cust-area" class="form-select" required><option value="">-- اختار منطقتك --</option></select><div id="sub-area-fee-hint" style="font-size: 0.8rem; color: var(--fresh-green); font-weight: 700; margin-top: 4px;"></div></div>
             <div><label for="cust-address" class="form-label">العنوان بالتفصيل *</label><input type="text" id="cust-address" class="form-input" placeholder="اسم الشارع، البناية، رقم الشقة"></div>
             <div class="form-group-full"><label for="cust-notes" class="form-label">ملاحظات التوصيل أو الحساسية</label><textarea id="cust-notes" class="form-textarea" rows="2"></textarea></div>
           </div>
         </div>
-        <div class="checkout-step-panel" data-step="4">
-          <h4 style="font-size: 1.15rem; margin-bottom: 6px;">الخطوة 4: طريقة الدفع</h4>
+        <div class="checkout-step-panel" data-step="3">
+          <h4 style="font-size: 1.15rem; margin-bottom: 6px;">الخطوة 3: طريقة الدفع</h4>
           <div class="payment-options-list">
             <label class="payment-option-row selected"><input type="radio" name="payment_choice" value="cod" class="payment-radio" checked><div class="payment-title-wrap"><h4>الدفع عند الاستلام (كاش)</h4><p>تدفع عند استلام أول دفعة وجبات للمندوب</p></div></label>
             <label class="payment-option-row"><input type="radio" name="payment_choice" value="card" class="payment-radio"><div class="payment-title-wrap"><h4>البطاقة الائتمانية (Visa / Mastercard)</h4><p>دفع إلكتروني مباشر وآمن عبر بوابة MEPS</p></div></label>
@@ -270,14 +269,18 @@
             <label class="payment-option-row"><input type="radio" name="payment_choice" value="split" class="payment-radio"><div class="payment-title-wrap"><h4>الدفع مقسم على دفعتين</h4><p>متاح للاشتراكات الشهرية</p></div></label>
           </div>
         </div>
-        <div class="checkout-step-panel" data-step="5">
+        <div class="checkout-step-panel" data-step="4">
           <div class="order-success-box"><div class="success-icon-animated">✓</div><h3 style="font-size: 1.5rem; margin-bottom: 6px;">تم تسجيل طلب الاشتراك بنجاح!</h3><div class="order-summary-card" id="order-summary-content"></div><div style="display: flex; flex-direction: column; gap: 10px;"><a href="#" id="confirm-whatsapp-btn" target="_blank" rel="noopener" class="btn btn-lime btn-lg" style="width: 100%;">تأكيد الاشتراك عبر واتساب</a><button type="button" class="btn btn-secondary">إغلاق والعودة للباقات</button></div></div>
         </div>
       </div>
-      <div class="modal-footer"><button type="button" class="btn btn-secondary btn-sm" id="modal-prev-btn" style="display: none;">→ السابق</button><button type="button" class="btn btn-primary btn-sm" id="modal-next-btn">المتابعة لاختيار الوجبات ←</button></div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary btn-sm" id="modal-prev-btn" style="display: none;">→ السابق</button><button type="button" class="btn btn-primary btn-sm" id="modal-next-btn">المتابعة لبيانات التوصيل ←</button></div>
     </div>
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-client.js"></script>
   <script src="menu-data.js"></script>
   <script src="pricing-config.js"></script>
   <script src="index.js"></script>

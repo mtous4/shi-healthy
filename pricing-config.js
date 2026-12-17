@@ -150,8 +150,8 @@
       };
     }
 
-    const perOrderHint = flow === 'subscription' && areaObj && typeof areaObj.fee === 'number'
-      ? `تُحدد عند التأكيد (توصيل الطلب الواحد: ${areaObj.fee.toFixed(2)} د.أ)`
+    const perOrderHint = flow === 'subscription'
+      ? 'تُحسب حسب جدول توصيل الاشتراكات (تختلف عن توصيل الطلبات المباشرة)'
       : 'تُضاف حسب الموقع عند التأكيد';
 
     return {
@@ -161,10 +161,45 @@
     };
   }
 
+  let subscriptionDeliveryNote =
+    'ملاحظة التوصيل للاشتراكات: تختلف تكلفة توصيل الاشتراكات الشهرية والأسبوعية عن رسوم توصيل الطلبات الفردية المباشرة، وتُحدد حسب جدول مناطق الاشتراكات المعتمد من الإدارة.';
+
+  function getSubscriptionDeliveryNote() {
+    return subscriptionDeliveryNote;
+  }
+
+  function applyRemotePricingOverrides(overrides) {
+    if (!overrides || typeof overrides !== 'object') return;
+    if (typeof overrides.subscriptionDeliveryNote === 'string' && overrides.subscriptionDeliveryNote.trim()) {
+      subscriptionDeliveryNote = overrides.subscriptionDeliveryNote.trim();
+    }
+    if (Array.isArray(overrides.zones)) {
+      overrides.zones.forEach(z => {
+        if (!z || !z.name) return;
+        const target = ammanAreas.find(a => a.name === z.name);
+        if (!target) return;
+        if (typeof z.fee === 'number' && Number.isFinite(z.fee) && z.fee >= 0) {
+          target.fee = roundJOD(z.fee);
+          target.delivery = `توصيل ${target.fee.toFixed(2)} د.أ`;
+        } else if (z.fee === null) {
+          target.fee = null;
+          target.delivery = target.note || 'يرجى التحديد مع المنسق';
+        }
+        if (typeof z.subFee === 'number' && Number.isFinite(z.subFee) && z.subFee >= 0) {
+          target.subFee = roundJOD(z.subFee);
+        } else if (z.subFee === null) {
+          target.subFee = null;
+        }
+      });
+    }
+  }
+
   return {
     ammanAreas,
     plansData,
     roundJOD,
-    getDeliveryFeeInfo
+    getDeliveryFeeInfo,
+    getSubscriptionDeliveryNote,
+    applyRemotePricingOverrides
   };
 });

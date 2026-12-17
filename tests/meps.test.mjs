@@ -42,8 +42,9 @@ test('computeVerifiedCheckout computes authoritative order + delivery total from
     orderType: 'delivery',
     area: 'الجبيهة',
     items: [
-      { itemId: 'menu_001', sizeCode: 'M', qty: 2 }, // 4.5 * 2 = 9.0
-      { itemId: 'menu_002', sizeCode: 'L', qty: 1 }  // 5.0 * 1 = 5.0
+      { itemId: 'menu_002', sizeCode: 'S', qty: 2 }, // BBQ Chicken 4.00 * 2 = 8.00
+      { itemId: 'menu_177', sizeCode: 'L', qty: 1 }, // Arabian Salad L 3.00 * 1 = 3.00
+      { itemId: 'menu_248', sizeCode: 'S', qty: 1 }  // White Rice 1.50 * 1 = 1.50
     ],
     customer: {
       name: 'أحمد العلي',
@@ -55,19 +56,29 @@ test('computeVerifiedCheckout computes authoritative order + delivery total from
   });
 
   assert.equal(result.ok, true);
-  assert.equal(result.subtotal, 14);
+  assert.equal(result.subtotal, 12.5);
   assert.equal(result.deliveryFee, 1.5);
   assert.equal(result.deliveryConfirmed, true);
-  assert.equal(result.total, 15.5);
+  assert.equal(result.total, 14);
   assert.equal(result.currency, 'JOD');
   assert.equal(result.customerDetails.country, 'JO');
+
+  // Non-salad item should reject M/L sizes
+  const badSize = computeVerifiedCheckout({
+    flow: 'order',
+    orderId: 'ORD-123459',
+    orderType: 'pickup',
+    items: [{ itemId: 'menu_002', sizeCode: 'L', qty: 1 }],
+    customer: { name: 'أحمد العلي', phone: '0770071023', email: 'ahmad@example.com' }
+  });
+  assert.equal(badSize.ok, false);
 
   const shafaResult = computeVerifiedCheckout({
     flow: 'order',
     orderId: 'ORD-123457',
     orderType: 'delivery',
     area: 'شفا بدران — أم حجير',
-    items: [{ itemId: 'menu_001', sizeCode: 'M', qty: 1 }],
+    items: [{ itemId: 'menu_002', sizeCode: 'S', qty: 1 }],
     customer: {
       name: 'أحمد العلي',
       phone: '0770071023',
@@ -78,14 +89,14 @@ test('computeVerifiedCheckout computes authoritative order + delivery total from
   });
   assert.equal(shafaResult.ok, true);
   assert.equal(shafaResult.deliveryFee, 0.75);
-  assert.equal(shafaResult.total, 5.25);
+  assert.equal(shafaResult.total, 4.75);
 
   const bayaderResult = computeVerifiedCheckout({
     flow: 'order',
     orderId: 'ORD-123458',
     orderType: 'delivery',
     area: 'بيادر وادي السير',
-    items: [{ itemId: 'menu_001', sizeCode: 'M', qty: 1 }],
+    items: [{ itemId: 'menu_002', sizeCode: 'S', qty: 1 }],
     customer: {
       name: 'أحمد العلي',
       phone: '0770071023',
@@ -96,7 +107,29 @@ test('computeVerifiedCheckout computes authoritative order + delivery total from
   });
   assert.equal(bayaderResult.ok, true);
   assert.equal(bayaderResult.deliveryFee, 5);
-  assert.equal(bayaderResult.total, 9.5);
+  assert.equal(bayaderResult.total, 9);
+
+  // Admin subscription delivery fee override check
+  const overrides = {
+    itemsById: new Map(),
+    areasByName: new Map([['خلدا', { name: 'خلدا', fee: 3, subFee: 15 }]])
+  };
+  const subOverrideRes = computeVerifiedCheckout({
+    flow: 'subscription',
+    orderId: 'SHI-654322',
+    planId: 'plan-m-2',
+    area: 'خلدا',
+    customer: {
+      name: 'سارة محمد',
+      phone: '0790001122',
+      email: 'sara@example.com',
+      area: 'خلدا',
+      address: 'دوار خلدا، بناء 5'
+    }
+  }, overrides);
+  assert.equal(subOverrideRes.ok, true);
+  assert.equal(subOverrideRes.deliveryFee, 15);
+  assert.equal(subOverrideRes.total, 190);
 });
 
 test('pricing-config.js includes all 53 Amman delivery zones plus fallback', () => {
@@ -127,7 +160,7 @@ test('computeVerifiedCheckout computes authoritative subscription total and reje
     flow: 'order',
     orderId: 'ORD-999111',
     orderType: 'pickup',
-    items: [{ itemId: 'menu_001', sizeCode: 'M', qty: 0 }],
+    items: [{ itemId: 'menu_002', sizeCode: 'S', qty: 0 }],
     customer: { name: 'Ali', phone: '0791111111', email: 'ali@example.com' }
   });
   assert.equal(badQty.ok, false);
@@ -168,7 +201,7 @@ test('handleMepsCreate sends PayTabs Jordan request and returns redirect_url wit
       flow: 'order',
       orderId: 'ORD-222333',
       orderType: 'pickup',
-      items: [{ itemId: 'menu_001', sizeCode: 'L', qty: 1 }],
+      items: [{ itemId: 'menu_002', sizeCode: 'S', qty: 1 }],
       customer: { name: 'Mahmoud', phone: '0770071023', email: 'm@example.com' }
     })
   });
@@ -178,7 +211,7 @@ test('handleMepsCreate sends PayTabs Jordan request and returns redirect_url wit
 
   assert.equal(res.status, 200);
   assert.equal(body.ok, true);
-  assert.equal(body.amount, 5);
+  assert.equal(body.amount, 4);
   assert.equal(body.tran_ref, 'TST26000123456');
   assert.equal(body.redirect_url, 'https://secure-jordan.paytabs.com/payment/page/abc123');
 
@@ -188,7 +221,7 @@ test('handleMepsCreate sends PayTabs Jordan request and returns redirect_url wit
   const sentPayload = JSON.parse(capturedInit.body);
   assert.equal(sentPayload.profile_id, 188509);
   assert.equal(sentPayload.cart_currency, 'JOD');
-  assert.equal(sentPayload.cart_amount, 5);
+  assert.equal(sentPayload.cart_amount, 4);
   assert.equal(sentPayload.paypage_lang, 'ar');
   assert.equal(sentPayload.hide_shipping, true);
   assert.equal(sentPayload.return, 'https://shi-healthy.vercel.app/api/meps-return');

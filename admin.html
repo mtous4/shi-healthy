@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>لوحة الإدارة | شِ هيلثي - Shi Healthy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body class="admin-page-wrap">
+
+  <header class="admin-header-bar">
+    <div class="container admin-header-inner">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <img src="assets/logo.png" alt="Shi Healthy" style="height: 38px; width: auto; background: #fff; border-radius: 8px; padding: 3px;">
+        <div>
+          <strong style="font-size: 1.05rem;">لوحة إدارة شِ هيلثي | Shi Healthy Admin</strong>
+          <div style="font-size: 0.78rem; opacity: 0.85;">إدارة الطلبات والاشتراكات والمنيو وأسعار التوصيل</div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span id="admin-user-email" style="font-size: 0.84rem; opacity: 0.9; display: none;"></span>
+        <a href="index.html" class="btn btn-secondary btn-sm">عرض الموقع</a>
+        <button type="button" id="admin-logout-btn" class="btn btn-lime btn-sm" style="display: none;">تسجيل الخروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top: 24px;">
+
+    <!-- Login Card -->
+    <section id="admin-login-section" class="admin-login-box">
+      <h1 style="font-size: 1.45rem; color: var(--primary-dark); margin-bottom: 6px; text-align: center;">تسجيل دخول الإدارة</h1>
+      <p style="font-size: 0.88rem; color: var(--text-muted); text-align: center; margin-bottom: 20px;">
+        استخدم حساب الإدارة المسجل على Firebase لإدارة الطلبات والوجبات وأسعار التوصيل.
+      </p>
+      <form id="admin-login-form">
+        <div class="form-group">
+          <label for="admin-email-input" class="form-label">البريد الإلكتروني للإدارة</label>
+          <input type="email" id="admin-email-input" class="form-input" placeholder="admin@shihealthy.com" dir="ltr" required>
+        </div>
+        <div class="form-group">
+          <label for="admin-password-input" class="form-label">كلمة المرور</label>
+          <input type="password" id="admin-password-input" class="form-input" placeholder="••••••••" dir="ltr" required>
+        </div>
+        <div id="admin-login-error" class="meps-error-banner" style="display: none; margin-bottom: 12px;"></div>
+        <button type="submit" id="admin-login-submit" class="btn btn-primary btn-lg" style="width: 100%;">دخول للوحة التحكم</button>
+      </form>
+    </section>
+
+    <!-- Dashboard Shell -->
+    <section id="admin-dashboard-section" style="display: none;">
+      <div class="admin-tabs-bar">
+        <button type="button" class="admin-tab-btn active" data-admin-tab="orders">الطلبات المباشرة (<span id="count-orders">0</span>)</button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="subscriptions">طلبات الاشتراكات (<span id="count-subs">0</span>)</button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="menu">إدارة المنيو والوجبات</button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="delivery">أسعار التوصيل والاشتراكات</button>
+      </div>
+
+      <!-- Tab 1: Direct Orders -->
+      <div class="admin-panel-card" id="tab-panel-orders">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+          <div>
+            <h2 style="font-size: 1.25rem; color: var(--primary-dark);">الطلبات المباشرة الواردة من الموقع</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">تصل الطلبات هنا لحظياً مع كامل تفاصيل الأصناف والأحجام والكارب وطريقة الدفع.</p>
+          </div>
+          <select id="orders-status-filter" class="form-input" style="max-width: 210px;">
+            <option value="all">كل الحالات</option>
+            <option value="pending">قيد الانتظار (جديد)</option>
+            <option value="preparing">قيد التحضير</option>
+            <option value="ready">جاهز</option>
+            <option value="out_for_delivery">مع السائق</option>
+            <option value="delivered">تم التسليم</option>
+            <option value="cancelled">ملغي</option>
+          </select>
+        </div>
+        <div id="admin-orders-list">جاري تحميل الطلبات...</div>
+      </div>
+
+      <!-- Tab 2: Subscriptions -->
+      <div class="admin-panel-card" id="tab-panel-subscriptions" style="display: none;">
+        <div style="margin-bottom: 16px;">
+          <h2 style="font-size: 1.25rem; color: var(--primary-dark);">طلبات الاشتراكات الأسبوعية والشهرية</h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">متابعة المشتركين الجدد والمنطقة والعنوان وطريقة الدفع (كاش / MEPS / CliQ).</p>
+        </div>
+        <div id="admin-subs-list">جاري تحميل الاشتراكات...</div>
+      </div>
+
+      <!-- Tab 3: Menu Manager -->
+      <div class="admin-panel-card" id="tab-panel-menu" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;">
+          <div>
+            <h2 style="font-size: 1.25rem; color: var(--primary-dark);">إدارة الوجبات والكارب</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">تشغيل/إيقاف أي وجبة فوراً، تعديل الأسعار، إضافة وجبات أو كارب جديد، أو حذف صنف.</p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="admin-sync-seed-btn" class="btn btn-secondary btn-sm">مزامنة المنيو الكامل إلى Firestore</button>
+            <button type="button" id="admin-open-add-meal-btn" class="btn btn-lime btn-sm">+ إضافة وجبة / كارب جديد</button>
+          </div>
+        </div>
+
+        <!-- Add / Edit Form Drawer Box -->
+        <div id="admin-meal-form-card" style="display: none; background: var(--bg-soft); border: 1.5px solid var(--fresh-green); border-radius: var(--radius-md); padding: 18px; margin-bottom: 18px;">
+          <h3 id="admin-meal-form-title" style="font-size: 1.05rem; color: var(--primary-dark); margin-bottom: 12px;">إضافة صنف جديد</h3>
+          <form id="admin-meal-form">
+            <input type="hidden" id="meal-edit-id">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="meal-name-input">اسم الوجبة (إنجليزي / واضح) *</label>
+                <input type="text" id="meal-name-input" class="form-input" required placeholder="مثال: Grilled Salmon with Rice">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="meal-cat-select">القسم *</label>
+                <select id="meal-cat-select" class="form-input" required></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="meal-price-input">السعر الموحد (أو سعر الوسط للسلطات) د.أ *</label>
+                <input type="number" step="0.05" min="0" id="meal-price-input" class="form-input" required>
+              </div>
+              <div class="form-group" id="meal-large-price-group" style="display: none;">
+                <label class="form-label" for="meal-large-price-input">سعر الكبير (L) للسلطات فقط د.أ</label>
+                <input type="number" step="0.05" min="0" id="meal-large-price-input" class="form-input">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="meal-img-input">رابط الصورة (مسار محلي أو URL)</label>
+                <input type="text" id="meal-img-input" class="form-input" placeholder="assets/images/variety_chicken.jpg" dir="ltr">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="meal-kcal-input">السعرات الحرارية (اختياري)</label>
+                <input type="number" min="0" id="meal-kcal-input" class="form-input" placeholder="420">
+              </div>
+              <div class="form-group form-group-full">
+                <label class="form-label" for="meal-desc-input">الوصف / المكونات</label>
+                <input type="text" id="meal-desc-input" class="form-input" placeholder="وصف مختصر للوجبة ومكوناتها">
+              </div>
+              <div class="form-group form-group-full" style="display: flex; gap: 20px; flex-wrap: wrap;">
+                <label class="admin-switch">
+                  <input type="checkbox" id="meal-available-check" checked>
+                  <span>الوجبة متوفرة حالياً بالموقع (تشغيل)</span>
+                </label>
+                <label class="admin-switch">
+                  <input type="checkbox" id="meal-carb-check">
+                  <span>تظهر معها خيارات إضافة الكارب (رز / برغل / بطاطا)</span>
+                </label>
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 12px;">
+              <button type="submit" class="btn btn-primary btn-sm">حفظ التغييرات</button>
+              <button type="button" id="admin-cancel-meal-btn" class="btn btn-secondary btn-sm">إلغاء</button>
+            </div>
+          </form>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+          <input type="search" id="admin-menu-search" class="form-input" placeholder="ابحث عن اسم الوجبة..." style="flex: 1; min-width: 220px;">
+          <select id="admin-menu-cat-filter" class="form-input" style="max-width: 230px;">
+            <option value="all">كل الأقسام</option>
+          </select>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>الصنف</th>
+                <th>القسم</th>
+                <th>السعر</th>
+                <th>الحالة (تشغيل/إطفاء)</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="admin-menu-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 4: Delivery Pricing & Subscription Note -->
+      <div class="admin-panel-card" id="tab-panel-delivery" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;">
+          <div>
+            <h2 style="font-size: 1.25rem; color: var(--primary-dark);">أسعار توصيل الطلبات المباشرة والاشتراكات</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">يمكنك تعديل سعر التوصيل للطلب المباشر وسعر توصيل الاشتراكات لكل منطقة بالإضافة لملاحظة توصيل الاشتراكات.</p>
+          </div>
+          <button type="button" id="admin-save-delivery-btn" class="btn btn-lime">حفظ أسعار التوصيل والملاحظات</button>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 18px;">
+          <label class="form-label" for="admin-sub-delivery-note">ملاحظة توصيل الاشتراكات التي تظهر للزبائن بالموقع:</label>
+          <input type="text" id="admin-sub-delivery-note" class="form-input">
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <input type="search" id="admin-zone-search" class="form-input" placeholder="ابحث باسم المنطقة في عمّان..." style="max-width: 320px;">
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>المنطقة</th>
+                <th>التصنيف</th>
+                <th>توصيل الطلب المباشر (د.أ)</th>
+                <th>توصيل الاشتراك (د.أ) — اتركه فارغاً للتنسيق</th>
+              </tr>
+            </thead>
+            <tbody id="admin-zones-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-client.js"></script>
+  <script src="menu-data.js"></script>
+  <script src="pricing-config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

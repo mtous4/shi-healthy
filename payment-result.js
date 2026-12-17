@@ -52,7 +52,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         `حالة الدفع: مدفوع إلكترونياً عبر MEPS ✓${cardInfo ? ` (${cardInfo})` : ''}\n` +
         `المبلغ المدفوع: ${paidAmount}\n` +
         `الخطة: ${pending.plan?.title || ''}\n` +
-        `الوجبات: ${pending.selectedMealsSummary || ''}\n` +
         `الاسم: ${pending.customer?.name || ''}\n` +
         `الهاتف: ${pending.customer?.phone || ''}\n` +
         `البريد: ${pending.customer?.email || ''}\n` +
@@ -64,10 +63,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     if (pending && pending.flow === 'order') {
-      const itemsLines = (pending.items || []).map(line =>
-        `• ${line.name} [${line.sizeLabel}] × ${line.qty} = ${(line.price * line.qty).toFixed(2)} د.أ` +
-        (line.note ? ` (ملاحظة: ${line.note})` : '')
-      ).join('\n');
+      const itemsLines = (pending.items || []).map(line => {
+        const catPart = line.categoryAr ? ` (${line.categoryAr})` : '';
+        const sizePart = line.sizeCode !== 'S' && line.sizeLabel ? ` [${line.sizeLabel}]` : '';
+        return `• ${line.name}${catPart}${sizePart} × ${line.qty} = ${(line.price * line.qty).toFixed(2)} د.أ` +
+          (line.note ? ` (ملاحظة: ${line.note})` : '');
+      }).join('\n');
 
       return (
         `مرحباً مطبخ شِ هيلثي، طلب مدفوع عبر MEPS (#${orderId}):\n` +
@@ -122,6 +123,47 @@ document.addEventListener('DOMContentLoaded', async () => {
       savePendingOrder({ ...activePending, paid: true, tranRef: verified.tran_ref });
     }
 
+    if (activePending && !activePending.firestoreSaved && window.SHI_FIREBASE) {
+      if (activePending.flow === 'order' && typeof window.SHI_FIREBASE.saveWebsiteOrder === 'function') {
+        window.SHI_FIREBASE.saveWebsiteOrder({
+          orderNumber: orderId || activePending.orderId,
+          customerName: activePending.customer?.name || '',
+          customerPhone: activePending.customer?.phone || '',
+          deliveryArea: activePending.orderType === 'pickup' ? 'استلام من الفرع' : (activePending.customer?.area || ''),
+          deliveryAddress: activePending.customer?.locationText || activePending.customer?.address || '',
+          customerNotes: (activePending.notes || '') + (activePending.needCutlery ? ' [مع أدوات طعام]' : ''),
+          paymentMethod: 'البطاقة الائتمانية (MEPS)',
+          paymentStatus: 'paid',
+          transactionReference: verified.tran_ref || '',
+          subtotalAmount: activePending.subtotal || 0,
+          deliveryFee: activePending.deliveryFee || 0,
+          totalAmount: Number(verified.cart_amount || activePending.total || 0),
+          items: activePending.items || []
+        }).then(() => {
+          savePendingOrder({ ...activePending, paid: true, cartCleared: true, firestoreSaved: true, tranRef: verified.tran_ref });
+        });
+      } else if (activePending.flow === 'subscription' && typeof window.SHI_FIREBASE.saveWebsiteSubscription === 'function') {
+        window.SHI_FIREBASE.saveWebsiteSubscription({
+          orderNumber: orderId || activePending.orderId,
+          planId: activePending.plan?.id || '',
+          planName: activePending.plan?.title || '',
+          planMealsCount: activePending.plan?.mealsTotal ? `${activePending.plan.mealsTotal} وجبة` : '',
+          customerName: activePending.customer?.name || '',
+          customerPhone: activePending.customer?.phone || '',
+          area: activePending.customer?.area || '',
+          address: activePending.customer?.address || '',
+          notes: activePending.notes || '',
+          paymentMethod: 'البطاقة الائتمانية (MEPS)',
+          paymentStatus: 'paid',
+          transactionReference: verified.tran_ref || '',
+          totalAmount: Number(verified.cart_amount || activePending.total || 0),
+          subDeliveryFee: activePending.deliveryConfirmed ? activePending.deliveryFee : null
+        }).then(() => {
+          savePendingOrder({ ...activePending, paid: true, firestoreSaved: true, tranRef: verified.tran_ref });
+        });
+      }
+    }
+
     const receiptText = buildWhatsAppReceiptText(verified, activePending);
     const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(receiptText)}`;
     const backHref = activePending?.returnPage || 'index.html';
@@ -130,7 +172,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (activePending?.flow === 'order' && Array.isArray(activePending.items)) {
       const itemsHtml = activePending.items.map(line => `
         <div class="summary-row">
-          <span><strong class="font-en">${escapeHtml(line.name)}</strong> (${escapeHtml(line.sizeLabel)}) × ${line.qty}</span>
+          <span>
+            <strong class="font-en">${escapeHtml(line.name)}</strong>
+            ${line.categoryAr ? `<small style="color: var(--text-muted);">(${escapeHtml(line.categoryAr)})</small>` : ''}
+            ${line.sizeCode !== 'S' && line.sizeLabel ? `<small>(${escapeHtml(line.sizeLabel)})</small>` : ''}
+            × ${line.qty}
+          </span>
           <strong class="num-tabular">${formatJD(line.price * line.qty)}</strong>
         </div>
       `).join('');
@@ -147,7 +194,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else if (activePending?.flow === 'subscription') {
       detailsHtml = `
         <div class="summary-row"><span>الاشتراك:</span><strong>${escapeHtml(activePending.plan?.title)}</strong></div>
-        <div class="summary-row"><span>الوجبات:</span><span>${escapeHtml(activePending.selectedMealsSummary)}</span></div>
         <div class="summary-row"><span>العميل:</span><span>${escapeHtml(activePending.customer?.name)}</span></div>
         <div class="summary-row"><span>الهاتف:</span><span dir="ltr">${escapeHtml(activePending.customer?.phone)}</span></div>
         <div class="summary-row"><span>المنطقة:</span><span>${escapeHtml(activePending.customer?.area)}</span></div>

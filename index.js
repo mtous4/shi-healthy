@@ -20,20 +20,36 @@ document.addEventListener('DOMContentLoaded', () => {
   const MENU_ITEMS = window.SHI_MENU_ITEMS || [];
   const PRICING = window.SHI_PRICING || {};
 
-  // Build quick lookup maps
+  // Build quick lookup maps (refreshable after Firebase overrides load)
   const itemById = {};
-  MENU_ITEMS.forEach(item => { itemById[item.id] = item; });
-
   const categoryById = {};
-  MENU_CATEGORIES.forEach(cat => { categoryById[cat.id] = cat; });
-
-  // Selected size state per item card (itemId -> sizeCode)
   const selectedSizeByItem = {};
-  MENU_ITEMS.forEach(item => {
-    if (item.sizes && item.sizes.length > 0) {
-      selectedSizeByItem[item.id] = item.sizes[0].code;
-    }
-  });
+
+  function rebuildCatalogLookups() {
+    Object.keys(itemById).forEach(k => { delete itemById[k]; });
+    Object.keys(categoryById).forEach(k => { delete categoryById[k]; });
+    MENU_ITEMS.forEach(item => {
+      itemById[item.id] = item;
+      if (item.sizes && item.sizes.length > 0 && !selectedSizeByItem[item.id]) {
+        selectedSizeByItem[item.id] = item.sizes[0].code;
+      } else if (item.sizes && item.sizes.length > 0 && !item.sizes.some(s => s.code === selectedSizeByItem[item.id])) {
+        selectedSizeByItem[item.id] = item.sizes[0].code;
+      }
+    });
+    MENU_CATEGORIES.forEach(cat => { categoryById[cat.id] = cat; });
+  }
+  rebuildCatalogLookups();
+
+  function formatSizeSuffix(line) {
+    if (!line || line.sizeCode === 'S' || !line.sizeLabel) return '';
+    return ` [${line.sizeLabel}]`;
+  }
+
+  function formatLineLabelHtml(line) {
+    const catHtml = line.categoryAr ? ` <small style="color: var(--text-muted);">(${escapeHtml(line.categoryAr)})</small>` : '';
+    const sizeHtml = line.sizeCode !== 'S' && line.sizeLabel ? ` <small>(${escapeHtml(line.sizeLabel)})</small>` : '';
+    return `<strong class="font-en">${escapeHtml(line.name)}</strong>${catHtml}${sizeHtml}`;
+  }
 
   // Amman Delivery Areas & Subscription Plans (from shared pricing-config.js)
   const ammanAreas = PRICING.ammanAreas || [];
@@ -307,7 +323,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     saveCart();
     syncAllCartUI();
-    showToast(`تمت إضافة ${item.name} (${sizeObj.label}) للسلة`);
+    const sizeToast = sizeObj.code !== 'S' ? ` (${sizeObj.label})` : '';
+    showToast(`تمت إضافة ${item.name}${sizeToast} للسلة`);
   }
 
   function updateCartQty(cartKey, delta) {
@@ -573,8 +590,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const rows = cart.map(line => `
       <div class="invoice-mini-row">
         <span>
-          <strong class="font-en">${escapeHtml(line.name)}</strong>
-          <small style="color: var(--text-muted);">(${escapeHtml(line.sizeLabel)} × ${line.qty})</small>
+          ${formatLineLabelHtml(line)}
+          <small style="color: var(--text-muted);">× ${line.qty}</small>
           ${line.note ? `<br><small style="color: var(--fresh-green);">ملاحظة: ${escapeHtml(line.note)}</small>` : ''}
         </span>
         <strong class="num-tabular">${formatJD(line.price * line.qty)}</strong>
@@ -730,7 +747,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const itemsSummaryHtml = snapshot.map(line => `
         <div class="summary-row">
           <span>
-            <strong class="font-en">${escapeHtml(line.name)}</strong> (${escapeHtml(line.sizeLabel)}) × ${line.qty}
+            ${formatLineLabelHtml(line)} × ${line.qty}
             ${line.note ? `<br><small style="color: var(--fresh-green);">ملاحظة: ${escapeHtml(line.note)}</small>` : ''}
           </span>
           <strong class="num-tabular">${formatJD(line.price * line.qty)}</strong>
@@ -754,9 +771,9 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="summary-row total"><span>${deliveryInfo.isConfirmed && deliveryInfo.fee > 0 ? 'المجموع شامل التوصيل:' : 'المجموع للوجبات:'}</span><span>${formatJD(totalAmount)}</span></div>
       `;
 
-      // Format WhatsApp & Copy text
+      // Format WhatsApp & Copy text (includes full name + category type)
       const itemsTextLines = snapshot.map(line =>
-        `• ${line.name} [${line.sizeLabel}] × ${line.qty} = ${(line.price * line.qty).toFixed(2)} د.أ` +
+        `• ${line.name} (${line.categoryAr || ''})${formatSizeSuffix(line)} × ${line.qty} = ${(line.price * line.qty).toFixed(2)} د.أ` +
         (line.note ? ` (ملاحظة: ${line.note})` : '')
       ).join('\n');
 
@@ -776,6 +793,24 @@ document.addEventListener('DOMContentLoaded', () => {
         `مجموع الوجبات: ${subtotal.toFixed(2)} د.أ\n` +
         `التوصيل: ${deliveryInfo.label}` +
         (deliveryInfo.isConfirmed && deliveryInfo.fee > 0 ? `\nالإجمالي: ${totalAmount.toFixed(2)} د.أ` : '');
+
+      // Save direct order to Firebase Admin dashboard in the background
+      if (window.SHI_FIREBASE && typeof window.SHI_FIREBASE.saveWebsiteOrder === 'function') {
+        window.SHI_FIREBASE.saveWebsiteOrder({
+          orderNumber: orderId,
+          customerName: name,
+          customerPhone: phone,
+          deliveryArea: currentOrderType === 'pickup' ? 'استلام من الفرع' : area,
+          deliveryAddress: locationText,
+          customerNotes: notes + (needCutlery ? ' [مع أدوات طعام]' : ' [بدون أدوات طعام]'),
+          paymentMethod: payment,
+          paymentStatus: 'pending',
+          subtotalAmount: subtotal,
+          deliveryFee: deliveryInfo.fee,
+          totalAmount,
+          items: snapshot
+        });
+      }
 
       document.getElementById('ord-whatsapp-send-btn').href =
         `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lastReceiptText)}`;
@@ -822,7 +857,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="cart-line-top">
           <div>
             <div class="cart-line-title">${escapeHtml(line.name)}</div>
-            <span class="cart-line-size">${escapeHtml(line.sizeLabel)} • ${formatJD(line.price)}</span>
+            <span class="cart-line-size">${escapeHtml(line.categoryAr || '')}${line.sizeCode !== 'S' ? ` • ${escapeHtml(line.sizeLabel)}` : ''} • ${formatJD(line.price)}</span>
           </div>
           <button type="button" class="cart-line-remove" data-remove-key="${escapeHtml(line.cartKey)}">حذف</button>
         </div>
@@ -879,14 +914,16 @@ document.addEventListener('DOMContentLoaded', () => {
     body.innerHTML = renderCartLinesHtml();
     bindCartLineEvents(body);
 
-    // Quick Add-Ons Upsell (real items from Sheet 2)
+    // Quick Carb Alternatives Upsell (real carbs items from menu)
     if (upsell) {
-      const upsellIds = ['menu_248', 'menu_178', 'menu_232', 'menu_317', 'menu_325', 'menu_303'];
-      const upsellItems = upsellIds.map(id => itemById[id]).filter(Boolean);
+      const carbIds = ['menu_248', 'menu_239', 'menu_241', 'menu_240', 'menu_242', 'menu_238', 'menu_247', 'menu_246'];
+      const upsellItems = carbIds
+        .map(id => itemById[id])
+        .filter(item => item && item.isAvailable !== false && item.sizes && item.sizes.length);
       if (upsellItems.length > 0) {
         upsell.style.display = 'block';
         upsell.innerHTML = `
-          <div class="cart-upsell-title">أضف مع طلبك (مقترحات سريعة):</div>
+          <div class="cart-upsell-title">شو نوع الكارب اللي بتحبه بدل الرز؟ أضف مع طلبك:</div>
           <div class="cart-upsell-list">
             ${upsellItems.map(item => `
               <button type="button" class="cart-upsell-chip" data-upsell-id="${item.id}">
@@ -1065,20 +1102,30 @@ document.addEventListener('DOMContentLoaded', () => {
   // 5. Menu Card Builder, Meal Popup Modal & Event Delegation
   // ==========================================
   let activeMealModalItemId = null;
-  let mealModalSizeCode = 'M';
+  let mealModalSizeCode = 'S';
   let mealModalQty = 1;
+  let mealModalCarbId = '';
+
+  function getCarbOptionItems() {
+    return MENU_ITEMS.filter(c => c.categoryId === 'carbs' && c.isAvailable !== false && c.sizes && c.sizes.length);
+  }
 
   function createMenuItemCardHtml(item, showCategoryTag = false) {
     const activeSizeCode = selectedSizeByItem[item.id] || item.sizes[0].code;
     const activeSize = item.sizes.find(s => s.code === activeSizeCode) || item.sizes[0];
     const qty = getCartQtyFor(item.id, activeSize.code);
+    const hasMultipleSizes = item.sizes.length > 1;
 
-    const sizePillsHtml = item.sizes.map(s => `
-      <button type="button" class="size-option-btn ${s.code === activeSize.code ? 'selected' : ''}" data-item="${item.id}" data-size="${s.code}">
-        <span>${escapeHtml(s.label)}</span>
-        <span class="size-option-price">${s.price.toFixed(2)} د.أ</span>
-      </button>
-    `).join('');
+    const sizePillsHtml = hasMultipleSizes
+      ? `<div class="menu-size-pills" style="margin-top: 8px;">
+          ${item.sizes.map(s => `
+            <button type="button" class="size-option-btn ${s.code === activeSize.code ? 'selected' : ''}" data-item="${item.id}" data-size="${s.code}">
+              <span>${escapeHtml(s.label)}</span>
+              <span class="size-option-price">${s.price.toFixed(2)} د.أ</span>
+            </button>
+          `).join('')}
+        </div>`
+      : '';
 
     const actionHtml = qty > 0
       ? `<div class="inline-qty-stepper">
@@ -1106,9 +1153,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <button type="button" class="menu-item-name menu-item-name-btn js-open-meal-modal" data-id="${item.id}">${escapeHtml(item.name)}</button>
             ${showCategoryTag ? `<span class="menu-item-cat-tag">${escapeHtml(item.categoryAr)}</span>` : ''}
           </div>
-          <div class="menu-size-pills" style="margin-top: 8px;">
-            ${sizePillsHtml}
-          </div>
+          ${sizePillsHtml}
         </div>
         <div class="menu-item-actions">
           <div class="menu-active-price">${activeSize.price.toFixed(2)} <span>د.أ</span></div>
@@ -1140,9 +1185,14 @@ document.addEventListener('DOMContentLoaded', () => {
           <p id="meal-modal-desc" class="meal-modal-desc"></p>
           <div id="meal-modal-macros" class="meal-modal-macros"></div>
 
-          <div class="meal-modal-section">
+          <div class="meal-modal-section" id="meal-modal-sizes-wrap">
             <div class="meal-modal-label">اختر الحجم</div>
             <div id="meal-modal-sizes" class="meal-modal-sizes"></div>
+          </div>
+
+          <div class="meal-modal-section" id="meal-modal-carbs-wrap" style="display: none;">
+            <div class="meal-modal-label">إضافة كارب مع الوجبة (اختياري • بسعر المنيو)</div>
+            <div id="meal-modal-carbs" class="meal-modal-carbs-grid"></div>
           </div>
 
           <div class="meal-modal-controls-row">
@@ -1185,8 +1235,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('meal-modal-add-btn').addEventListener('click', () => {
       if (!activeMealModalItemId) return;
-      const note = (document.getElementById('meal-modal-note')?.value || '').trim();
-      addToCart(activeMealModalItemId, mealModalSizeCode, mealModalQty, note);
+      const item = itemById[activeMealModalItemId];
+      const baseNote = (document.getElementById('meal-modal-note')?.value || '').trim();
+      const carbItem = mealModalCarbId ? itemById[mealModalCarbId] : null;
+      const combinedNote = carbItem
+        ? [baseNote, `مع كارب: ${carbItem.name}`].filter(Boolean).join(' • ')
+        : baseNote;
+
+      addToCart(activeMealModalItemId, mealModalSizeCode, mealModalQty, combinedNote);
+      if (carbItem && carbItem.sizes && carbItem.sizes.length) {
+        addToCart(carbItem.id, carbItem.sizes[0].code, mealModalQty, item ? `كارب مع وجبة: ${item.name}` : '');
+      }
       closeMealDetailModal();
     });
 
@@ -1197,28 +1256,69 @@ document.addEventListener('DOMContentLoaded', () => {
     const item = itemById[activeMealModalItemId];
     if (!item) return;
     const sizeObj = item.sizes.find(s => s.code === mealModalSizeCode) || item.sizes[0];
+    const carbItem = mealModalCarbId ? itemById[mealModalCarbId] : null;
+    const carbUnitPrice = carbItem && carbItem.sizes && carbItem.sizes[0] ? carbItem.sizes[0].price : 0;
 
     document.getElementById('meal-modal-qty-val').textContent = mealModalQty;
     const addBtn = document.getElementById('meal-modal-add-btn');
-    const total = sizeObj.price * mealModalQty;
+    const total = (sizeObj.price + carbUnitPrice) * mealModalQty;
     addBtn.textContent = `+ أضف إلى السلة • ${formatJD(total)}`;
 
+    const sizesWrap = document.getElementById('meal-modal-sizes-wrap');
     const sizesEl = document.getElementById('meal-modal-sizes');
-    sizesEl.innerHTML = item.sizes.map(s => `
-      <button type="button" class="size-option-btn js-meal-modal-size ${s.code === sizeObj.code ? 'selected' : ''}" data-size="${s.code}">
-        <span>${escapeHtml(s.label)}</span>
-        <span class="size-option-price">${s.price.toFixed(2)} د.أ</span>
-      </button>
-    `).join('');
+    if (sizesWrap && sizesEl) {
+      if (item.sizes.length > 1) {
+        sizesWrap.style.display = 'block';
+        sizesEl.innerHTML = item.sizes.map(s => `
+          <button type="button" class="size-option-btn js-meal-modal-size ${s.code === sizeObj.code ? 'selected' : ''}" data-size="${s.code}">
+            <span>${escapeHtml(s.label)}</span>
+            <span class="size-option-price">${s.price.toFixed(2)} د.أ</span>
+          </button>
+        `).join('');
 
-    sizesEl.querySelectorAll('.js-meal-modal-size').forEach(btn => {
-      btn.addEventListener('click', () => {
-        mealModalSizeCode = btn.getAttribute('data-size');
-        selectedSizeByItem[item.id] = mealModalSizeCode;
-        syncVisibleMenuCards();
-        syncMealModalState();
-      });
-    });
+        sizesEl.querySelectorAll('.js-meal-modal-size').forEach(btn => {
+          btn.addEventListener('click', () => {
+            mealModalSizeCode = btn.getAttribute('data-size');
+            selectedSizeByItem[item.id] = mealModalSizeCode;
+            syncVisibleMenuCards();
+            syncMealModalState();
+          });
+        });
+      } else {
+        sizesWrap.style.display = 'none';
+        sizesEl.innerHTML = '';
+      }
+    }
+
+    const carbsWrap = document.getElementById('meal-modal-carbs-wrap');
+    const carbsEl = document.getElementById('meal-modal-carbs');
+    if (carbsWrap && carbsEl) {
+      const carbOptions = getCarbOptionItems();
+      if (item.supportsCarb && carbOptions.length > 0) {
+        carbsWrap.style.display = 'block';
+        carbsEl.innerHTML = `
+          <button type="button" class="carb-chip-btn ${mealModalCarbId === '' ? 'selected' : ''}" data-carb-id="">
+            <span>بدون كارب إضافي</span>
+            <strong>0.00 د.أ</strong>
+          </button>
+        ` + carbOptions.map(c => `
+          <button type="button" class="carb-chip-btn ${mealModalCarbId === c.id ? 'selected' : ''}" data-carb-id="${c.id}">
+            <span class="font-en">${escapeHtml(c.name)}</span>
+            <strong>+ ${c.sizes[0].price.toFixed(2)} د.أ</strong>
+          </button>
+        `).join('');
+
+        carbsEl.querySelectorAll('.carb-chip-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            mealModalCarbId = btn.getAttribute('data-carb-id') || '';
+            syncMealModalState();
+          });
+        });
+      } else {
+        carbsWrap.style.display = 'none';
+        carbsEl.innerHTML = '';
+      }
+    }
   }
 
   function openMealDetailModal(itemId) {
@@ -1229,6 +1329,7 @@ document.addEventListener('DOMContentLoaded', () => {
     activeMealModalItemId = item.id;
     mealModalSizeCode = selectedSizeByItem[item.id] || item.sizes[0].code;
     mealModalQty = 1;
+    mealModalCarbId = '';
 
     const imgEl = document.getElementById('meal-modal-img');
     imgEl.src = item.img || 'assets/images/variety_chicken.jpg';
@@ -1328,32 +1429,37 @@ document.addEventListener('DOMContentLoaded', () => {
   const featuredPills = document.getElementById('featured-cat-pills');
   const featuredSearch = document.getElementById('home-menu-search');
 
-  if (featuredGrid && featuredPills && MENU_ITEMS.length > 0) {
-    const featuredTabs = [
-      { id: 'popular', label: 'الأكثر طلباً', count: 12 },
-      { id: 'chicken-meal', label: 'وجبات الدجاج', count: categoryById['chicken-meal']?.count || 37 },
-      { id: 'meat-meal', label: 'وجبات اللحوم', count: categoryById['meat-meal']?.count || 17 },
-      { id: 'fish-meal', label: 'السمك والبحري', count: categoryById['fish-meal']?.count || 19 },
-      { id: 'chicken-burger', label: 'برجر الدجاج', count: categoryById['chicken-burger']?.count || 8 },
-      { id: 'beef-burger', label: 'برجر اللحم', count: categoryById['beef-burger']?.count || 9 },
-      { id: 'pizza', label: 'البيتزا الصحية', count: categoryById['pizza']?.count || 12 },
-      { id: 'manakeesh', label: 'المناقيش', count: categoryById['manakeesh']?.count || 6 },
-      { id: 'salad-m', label: 'سلطات وسط', count: categoryById['salad-m']?.count || 26 },
-      { id: 'salad-l', label: 'سلطات كبيرة', count: categoryById['salad-l']?.count || 26 },
-      { id: 'oats', label: 'الشوفان', count: categoryById['oats']?.count || 8 },
-      { id: 'protein-shake', label: 'بروتين شيك', count: categoryById['protein-shake']?.count || 5 }
-    ];
+  let refreshHomeMenuUI = null;
+  let refreshFullMenuUI = null;
 
+  if (featuredGrid && featuredPills && MENU_ITEMS.length > 0) {
     const popularIds = [
       'menu_025', 'menu_050', 'menu_056', 'menu_090', 'menu_159', 'menu_171',
-      'menu_192', 'menu_204', 'menu_289', 'menu_301', 'menu_303', 'menu_325'
+      'menu_178', 'menu_184', 'menu_289', 'menu_298', 'menu_305', 'menu_325'
     ];
+
+    function getFeaturedTabs() {
+      return [
+        { id: 'popular', label: 'الأكثر طلباً', count: popularIds.filter(id => itemById[id]?.isAvailable !== false).length },
+        { id: 'chicken-meal', label: 'وجبات الدجاج', count: categoryById['chicken-meal']?.count || 0 },
+        { id: 'meat-meal', label: 'وجبات اللحوم', count: categoryById['meat-meal']?.count || 0 },
+        { id: 'fish-meal', label: 'السمك والبحري', count: categoryById['fish-meal']?.count || 0 },
+        { id: 'chicken-burger', label: 'برجر الدجاج', count: categoryById['chicken-burger']?.count || 0 },
+        { id: 'beef-burger', label: 'برجر اللحم', count: categoryById['beef-burger']?.count || 0 },
+        { id: 'pizza', label: 'البيتزا الصحية', count: categoryById['pizza']?.count || 0 },
+        { id: 'manakeesh', label: 'المناقيش', count: categoryById['manakeesh']?.count || 0 },
+        { id: 'salads', label: 'السلطات الطازجة', count: categoryById['salads']?.count || 0 },
+        { id: 'carbs', label: 'الكارب والإضافات', count: categoryById['carbs']?.count || 0 },
+        { id: 'oats', label: 'الشوفان', count: categoryById['oats']?.count || 0 },
+        { id: 'protein-shake', label: 'بروتين شيك', count: categoryById['protein-shake']?.count || 0 }
+      ];
+    }
 
     let activeHomeTab = 'popular';
     let homeSearchTerm = '';
 
     function renderHomePills() {
-      featuredPills.innerHTML = featuredTabs.map(tab => `
+      featuredPills.innerHTML = getFeaturedTabs().map(tab => `
         <button type="button" class="cat-pill-btn ${tab.id === activeHomeTab ? 'active' : ''}" data-home-tab="${tab.id}">
           <span>${tab.label}</span>
           <span class="cat-pill-count">${tab.count}</span>
@@ -1376,13 +1482,13 @@ document.addEventListener('DOMContentLoaded', () => {
       if (homeSearchTerm) {
         const q = homeSearchTerm.toLowerCase();
         list = MENU_ITEMS.filter(item =>
-          item.name.toLowerCase().includes(q) ||
-          item.categoryAr.toLowerCase().includes(q)
+          item.isAvailable !== false &&
+          (item.name.toLowerCase().includes(q) || item.categoryAr.toLowerCase().includes(q))
         ).slice(0, 12);
       } else if (activeHomeTab === 'popular') {
-        list = popularIds.map(id => itemById[id]).filter(Boolean);
+        list = popularIds.map(id => itemById[id]).filter(item => item && item.isAvailable !== false);
       } else {
-        list = MENU_ITEMS.filter(item => item.categoryId === activeHomeTab).slice(0, 12);
+        list = MENU_ITEMS.filter(item => item.isAvailable !== false && item.categoryId === activeHomeTab).slice(0, 12);
       }
 
       if (list.length === 0) {
@@ -1407,6 +1513,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     renderHomePills();
     renderHomeMenuGrid();
+    refreshHomeMenuUI = () => {
+      renderHomePills();
+      renderHomeMenuGrid();
+    };
   }
 
   // ==========================================
@@ -1480,7 +1590,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const sectionsHtml = [];
       catsToRender.forEach(cat => {
-        let items = MENU_ITEMS.filter(item => item.categoryId === cat.id);
+        let items = MENU_ITEMS.filter(item => item.isAvailable !== false && item.categoryId === cat.id);
         if (q) {
           items = items.filter(item =>
             item.name.toLowerCase().includes(q) ||
@@ -1511,10 +1621,11 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       if (sectionsHtml.length === 0) {
+        const availableCount = MENU_ITEMS.filter(item => item.isAvailable !== false).length;
         fullMenuContainer.innerHTML = `
           <div class="menu-empty-state">
             <h3 style="margin-bottom: 8px;">لم يتم العثور على وجبات مطابقة</h3>
-            <p style="color: var(--text-muted); margin-bottom: 16px;">جرب البحث باسم آخر باللغة الإنجليزية أو امسح نص البحث لعرض كل الـ 346 صنف.</p>
+            <p style="color: var(--text-muted); margin-bottom: 16px;">جرب البحث باسم آخر باللغة الإنجليزية أو امسح نص البحث لعرض كل الـ ${availableCount} صنف.</p>
             <button type="button" class="btn btn-primary btn-sm" id="reset-menu-filters-btn">عرض المنيو بالكامل</button>
           </div>
         `;
@@ -1545,6 +1656,11 @@ document.addEventListener('DOMContentLoaded', () => {
     renderGroupTabs();
     renderCategoryChips();
     renderFullMenuSections();
+    refreshFullMenuUI = () => {
+      renderGroupTabs();
+      renderCategoryChips();
+      renderFullMenuSections();
+    };
 
     if (window.location.hash) {
       const target = document.querySelector(window.location.hash);
@@ -1677,14 +1793,46 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  function updateSubscriptionAreaHint() {
+    const hintEl = document.getElementById('sub-area-fee-hint');
+    const areaSelect = document.getElementById('cust-area');
+    if (!hintEl) return;
+    const areaVal = areaSelect ? areaSelect.value : '';
+    const subNote = typeof PRICING.getSubscriptionDeliveryNote === 'function'
+      ? PRICING.getSubscriptionDeliveryNote()
+      : 'ملاحظة: سعر توصيل الاشتراكات يختلف عن توصيل الطلبات المباشرة.';
+    if (areaVal) {
+      const info = getDeliveryFeeInfo('delivery', areaVal, 'subscription');
+      hintEl.textContent = info.isConfirmed && info.fee > 0
+        ? `توصيل الاشتراك لمنطقة ${areaVal}: ${formatJD(info.fee)} — (${subNote})`
+        : `${info.label} — (${subNote})`;
+    } else {
+      hintEl.textContent = subNote;
+    }
+  }
+
+  function refreshSubscriptionDeliveryCopy() {
+    const subNote = typeof PRICING.getSubscriptionDeliveryNote === 'function'
+      ? PRICING.getSubscriptionDeliveryNote()
+      : 'ملاحظة: سعر توصيل الاشتراكات يختلف عن توصيل الطلبات المباشرة ويتم تحديده حسب المنطقة.';
+    document.querySelectorAll('.js-sub-delivery-note').forEach(el => {
+      el.textContent = subNote;
+    });
+    const subPageNoteEl = document.getElementById('subscription-delivery-note-text');
+    if (subPageNoteEl) {
+      subPageNoteEl.textContent = subNote;
+    }
+    updateSubscriptionAreaHint();
+  }
+
   function openCheckoutModal(planId) {
     if (!checkoutModal) return;
     checkoutState.selectedPlanId = planId in plansData ? planId : 'plan-m-2';
     checkoutState.currentStep = 1;
     checkoutState.selectedMeals = {};
     renderModalPlansList();
-    renderMealPicker();
     populateAreaDropdown();
+    refreshSubscriptionDeliveryCopy();
     goToStep(1);
     checkoutModal.classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -1701,8 +1849,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function ensureSubMepsPanel() {
     if (!checkoutModal) return null;
-    const step4Panel = checkoutModal.querySelector('.checkout-step-panel[data-step="4"]');
-    if (!step4Panel) return null;
+    const step3Panel = checkoutModal.querySelector('.checkout-step-panel[data-step="3"]');
+    if (!step3Panel) return null;
 
     let panel = document.getElementById('sub-meps-panel');
     if (!panel) {
@@ -1720,7 +1868,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <input type="email" id="sub-card-email" class="form-input" placeholder="name@example.com" dir="ltr">
         <div class="meps-error-banner" id="sub-meps-error" style="display: none;"></div>
       `;
-      step4Panel.appendChild(panel);
+      step3Panel.appendChild(panel);
     }
     return panel;
   }
@@ -1745,13 +1893,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const total = Math.round((plan.price + deliveryInfo.fee) * 1000) / 1000;
       subMepsHint.textContent = deliveryInfo.isConfirmed && deliveryInfo.fee > 0
         ? `سيتم تحويلك لبوابة MEPS لدفع مبلغ ${formatJD(total)} (شامل التوصيل).`
-        : `سيتم تحويلك لبوابة MEPS لدفع قيمة الاشتراك ${formatJD(total)} (رسوم التوصيل حسب المنطقة).`;
+        : `سيتم تحويلك لبوابة MEPS لدفع قيمة الاشتراك ${formatJD(total)}.`;
     }
     if (subMepsError) {
       subMepsError.style.display = 'none';
       subMepsError.textContent = '';
     }
-    if (nextStepBtn && checkoutState.currentStep === 4) {
+    if (nextStepBtn && checkoutState.currentStep === 3) {
       nextStepBtn.disabled = false;
       nextStepBtn.textContent = method === 'card' ? 'المتابعة للدفع عبر MEPS ←' : 'تأكيد الاشتراك الآن';
     }
@@ -1769,7 +1917,11 @@ document.addEventListener('DOMContentLoaded', () => {
         syncSubscriptionPaymentUI();
       });
     });
-    const closeBackBtn = checkoutModal.querySelector('[data-step="5"] .btn-secondary');
+    const custAreaEl = document.getElementById('cust-area');
+    if (custAreaEl) {
+      custAreaEl.addEventListener('change', updateSubscriptionAreaHint);
+    }
+    const closeBackBtn = checkoutModal.querySelector('[data-step="4"] .btn-secondary');
     if (closeBackBtn) {
       closeBackBtn.removeAttribute('onclick');
       closeBackBtn.addEventListener('click', closeCheckoutModal);
@@ -1790,45 +1942,32 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (prevStepBtn) {
-      prevStepBtn.style.display = (stepNumber > 1 && stepNumber < 5) ? 'inline-flex' : 'none';
+      prevStepBtn.style.display = (stepNumber > 1 && stepNumber < 4) ? 'inline-flex' : 'none';
     }
     if (nextStepBtn) {
       const labels = {
-        1: 'المتابعة لاختيار الوجبات ←',
-        2: 'المتابعة للبيانات الشخصية ←',
-        3: 'المتابعة للدفع ←',
-        4: 'تأكيد الاشتراك الآن'
+        1: 'المتابعة للبيانات الشخصية ←',
+        2: 'المتابعة للدفع ←',
+        3: 'تأكيد الاشتراك الآن'
       };
-      if (stepNumber === 5) {
+      if (stepNumber === 4) {
         nextStepBtn.style.display = 'none';
         renderOrderConfirmation();
       } else {
         nextStepBtn.style.display = 'inline-flex';
         nextStepBtn.disabled = false;
         nextStepBtn.textContent = labels[stepNumber] || 'التالي';
-        if (stepNumber === 4) syncSubscriptionPaymentUI();
+        if (stepNumber === 3) syncSubscriptionPaymentUI();
       }
     }
-  }
-
-  function getSelectedSubscriptionMealsSummary() {
-    const itemsArr = [];
-    Object.keys(checkoutState.selectedMeals).forEach(mId => {
-      const qty = checkoutState.selectedMeals[mId];
-      if (qty > 0) {
-        const mealObj = subMealsList.find(m => m.id === mId);
-        if (mealObj) itemsArr.push(`${mealObj.name} (×${qty})`);
-      }
-    });
-    return itemsArr.length ? itemsArr.join('، ') : 'تشكيلة شِ هيلثي المتوازنة والمحسوبة';
   }
 
   if (nextStepBtn) {
     nextStepBtn.addEventListener('click', async () => {
       const current = checkoutState.currentStep;
-      if (current === 1) goToStep(2);
-      else if (current === 2) goToStep(3);
-      else if (current === 3) {
+      if (current === 1) {
+        goToStep(2);
+      } else if (current === 2) {
         const nameInput = document.getElementById('cust-name');
         const phoneInput = document.getElementById('cust-phone');
         const areaSelect = document.getElementById('cust-area');
@@ -1844,8 +1983,8 @@ document.addEventListener('DOMContentLoaded', () => {
           address: addrInput.value.trim(),
           notes: (document.getElementById('cust-notes') || {}).value || ''
         };
-        goToStep(4);
-      } else if (current === 4) {
+        goToStep(3);
+      } else if (current === 3) {
         const selectedPaymentRadio = checkoutModal.querySelector('input[name="payment_choice"]:checked');
         if (selectedPaymentRadio) checkoutState.paymentMethod = selectedPaymentRadio.value;
 
@@ -1862,7 +2001,6 @@ document.addEventListener('DOMContentLoaded', () => {
           const orderId = 'SHI-' + Math.floor(100000 + Math.random() * 900000);
           const deliveryInfo = getDeliveryFeeInfo('delivery', checkoutState.customerInfo.area, 'subscription');
           const totalAmount = Math.round((plan.price + deliveryInfo.fee) * 1000) / 1000;
-          const selectedMealsSummary = getSelectedSubscriptionMealsSummary();
 
           const createPayload = {
             flow: 'subscription',
@@ -1890,7 +2028,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 price: plan.price,
                 priceFormatted: plan.priceFormatted
               },
-              selectedMealsSummary,
               customer: {
                 name: checkoutState.customerInfo.fullName,
                 phone: checkoutState.customerInfo.phone,
@@ -1913,7 +2050,7 @@ document.addEventListener('DOMContentLoaded', () => {
           return;
         }
 
-        goToStep(5);
+        goToStep(4);
       }
     });
   }
@@ -1942,7 +2079,6 @@ document.addEventListener('DOMContentLoaded', () => {
       card.addEventListener('click', () => {
         checkoutState.selectedPlanId = plan.id;
         renderModalPlansList();
-        renderMealPicker();
       });
       container.appendChild(card);
     });
@@ -2010,10 +2146,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function populateAreaDropdown() {
+  function populateAreaDropdown(forceRefresh = false) {
     const select = document.getElementById('cust-area');
-    if (!select || select.options.length > 1) return;
-    select.insertAdjacentHTML('beforeend', buildAreaOptionsHtml());
+    if (!select) return;
+    if (!forceRefresh && select.options.length > 1) return;
+    const prevVal = select.value;
+    const firstOpt = select.options[0] ? select.options[0].outerHTML : '<option value="">-- اختر منطقتك في عمّان --</option>';
+    select.innerHTML = firstOpt + buildAreaOptionsHtml();
+    if (prevVal) select.value = prevVal;
   }
 
   function renderOrderConfirmation() {
@@ -2027,24 +2167,41 @@ document.addEventListener('DOMContentLoaded', () => {
       'split': 'الدفع مقسم على دفعتين'
     };
 
-    const selectedMealsSummary = getSelectedSubscriptionMealsSummary();
     const deliveryInfo = getDeliveryFeeInfo('delivery', checkoutState.customerInfo.area, 'subscription');
+    const subTotalWithDelivery = deliveryInfo.isConfirmed && deliveryInfo.fee > 0
+      ? Math.round((plan.price + deliveryInfo.fee) * 1000) / 1000
+      : plan.price;
 
     if (container) {
       container.innerHTML = `
         <div class="summary-row"><span>رقم الطلب:</span><strong>#${orderId}</strong></div>
         <div class="summary-row"><span>الاشتراك:</span><strong>${plan.title} (${plan.mealsTotal} وجبة)</strong></div>
-        <div class="summary-row"><span>الوجبات المختارة:</span><span>${escapeHtml(selectedMealsSummary)}</span></div>
         <div class="summary-row"><span>الاسم الكامل:</span><span>${escapeHtml(checkoutState.customerInfo.fullName)}</span></div>
         <div class="summary-row"><span>رقم الهاتف:</span><span dir="ltr">${escapeHtml(checkoutState.customerInfo.phone)}</span></div>
         <div class="summary-row"><span>المنطقة:</span><span>${escapeHtml(checkoutState.customerInfo.area)}</span></div>
         ${checkoutState.customerInfo.notes ? `<div class="summary-row"><span>ملاحظات:</span><span>${escapeHtml(checkoutState.customerInfo.notes)}</span></div>` : ''}
         <div class="summary-row"><span>طريقة الدفع:</span><span>${paymentLabels[checkoutState.paymentMethod] || 'كاش عند الاستلام'}</span></div>
-        <div class="summary-row total"><span>المجموع (لا يشمل التوصيل):</span><span>${plan.price} د.أ</span></div>
-        <div class="delivery-fee-callout" style="margin-top: 10px; margin-bottom: 0;">
-          * تكلفة توصيل الاشتراك: ${escapeHtml(deliveryInfo.label)}.
-        </div>
+        ${deliveryInfo.isConfirmed && deliveryInfo.fee > 0 ? `<div class="summary-row"><span>رسوم توصيل الاشتراك:</span><span>${formatJD(deliveryInfo.fee)}</span></div>` : ''}
+        <div class="summary-row total"><span>المجموع:</span><span>${formatJD(subTotalWithDelivery)}</span></div>
       `;
+    }
+
+    if (window.SHI_FIREBASE && typeof window.SHI_FIREBASE.saveWebsiteSubscription === 'function') {
+      window.SHI_FIREBASE.saveWebsiteSubscription({
+        orderNumber: orderId,
+        planId: plan.id,
+        planName: plan.title,
+        planMealsCount: `${plan.mealsTotal} وجبة`,
+        customerName: checkoutState.customerInfo.fullName,
+        customerPhone: checkoutState.customerInfo.phone,
+        area: checkoutState.customerInfo.area,
+        address: checkoutState.customerInfo.address,
+        notes: checkoutState.customerInfo.notes,
+        paymentMethod: paymentLabels[checkoutState.paymentMethod] || checkoutState.paymentMethod,
+        paymentStatus: 'pending',
+        totalAmount: subTotalWithDelivery,
+        subDeliveryFee: deliveryInfo.isConfirmed ? deliveryInfo.fee : null
+      });
     }
 
     const waBtn = document.getElementById('confirm-whatsapp-btn');
@@ -2053,12 +2210,12 @@ document.addEventListener('DOMContentLoaded', () => {
         `مرحباً شِ هيلثي، قمت بطلب اشتراك جديد عبر الموقع:\n` +
         `رقم الطلب: #${orderId}\n` +
         `الخطة: ${plan.title} (${plan.priceFormatted})\n` +
-        `الوجبات: ${selectedMealsSummary}\n` +
         `الاسم: ${checkoutState.customerInfo.fullName}\n` +
         `الهاتف: ${checkoutState.customerInfo.phone}\n` +
         `المنطقة: ${checkoutState.customerInfo.area}\n` +
         `العنوان: ${checkoutState.customerInfo.address}\n` +
         (checkoutState.customerInfo.notes ? `ملاحظات: ${checkoutState.customerInfo.notes}\n` : '') +
+        (deliveryInfo.isConfirmed && deliveryInfo.fee > 0 ? `توصيل الاشتراك: ${deliveryInfo.fee.toFixed(2)} د.أ\n` : '') +
         `طريقة الدفع: ${paymentLabels[checkoutState.paymentMethod] || 'كاش'}`
       );
       waBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
@@ -2117,6 +2274,38 @@ document.addEventListener('DOMContentLoaded', () => {
     cart = loadCart();
     syncAllCartUI();
   });
+
+  function refreshDynamicAreaDropdowns() {
+    const ordArea = document.getElementById('ord-area');
+    if (ordArea) {
+      const prev = ordArea.value;
+      const first = ordArea.options[0] ? ordArea.options[0].outerHTML : '<option value="">-- اختر منطقتك في عمّان --</option>';
+      ordArea.innerHTML = first + buildAreaOptionsHtml();
+      if (prev) ordArea.value = prev;
+    }
+    populateAreaDropdown(true);
+    if (deliveryAreaSelect) {
+      const prevCalc = deliveryAreaSelect.value;
+      const firstCalc = deliveryAreaSelect.options[0] ? deliveryAreaSelect.options[0].outerHTML : '<option value="">-- اختر منطقتك في عمّان --</option>';
+      deliveryAreaSelect.innerHTML = firstCalc + buildAreaOptionsHtml();
+      if (prevCalc) deliveryAreaSelect.value = prevCalc;
+    }
+  }
+
+  refreshSubscriptionDeliveryCopy();
+
+  // Load live admin overrides from Firebase (disabled meals, custom meals, updated delivery fees)
+  if (window.SHI_FIREBASE && typeof window.SHI_FIREBASE.loadPublicStoreState === 'function') {
+    window.SHI_FIREBASE.loadPublicStoreState().then(res => {
+      if (!res || !res.loaded) return;
+      rebuildCatalogLookups();
+      refreshDynamicAreaDropdowns();
+      refreshSubscriptionDeliveryCopy();
+      if (typeof refreshHomeMenuUI === 'function') refreshHomeMenuUI();
+      if (typeof refreshFullMenuUI === 'function') refreshFullMenuUI();
+      syncAllCartUI();
+    });
+  }
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {

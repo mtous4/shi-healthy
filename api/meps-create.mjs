@@ -4,6 +4,7 @@ import {
   extractClientIp,
   getMepsConfig,
   jsonResponse,
+  loadMepsFirestoreOverrides,
   resolveSiteOrigin
 } from '../lib/meps.mjs';
 
@@ -26,7 +27,11 @@ export async function handleMepsCreate(request, deps = {}) {
     return jsonResponse({ ok: false, error: 'صيغة البيانات المرسلة غير صالحة.' }, 400);
   }
 
-  const checkout = computeVerifiedCheckout(body);
+  const overrides = deps.overrides !== undefined
+    ? deps.overrides
+    : (deps.fetchImpl ? null : await loadMepsFirestoreOverrides(fetchImpl));
+
+  const checkout = computeVerifiedCheckout(body, overrides);
   if (!checkout.ok) {
     return jsonResponse({ ok: false, error: checkout.error }, checkout.status || 400);
   }

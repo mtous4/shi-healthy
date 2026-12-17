@@ -98,7 +98,7 @@
                   <path d="M15 11v11"></path>
                   <path d="M6 2v10a3 3 0 0 0 3 3h1v7"></path>
                   <path d="M9 2a3 3 0 0 0-3 3v4"></path>
-                </svg></span><span>المنيو الكامل والطلب (346 صنف)</span></span><span
+                </svg></span><span>المنيو الكامل والطلب (243 صنف)</span></span><span
               class="mobile-link-arrow">‹</span></a></li>
         <li><a href="subscriptions.html"><span class="mobile-link-inner"><span class="mobile-link-icon"><svg width="17"
                   height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -303,6 +303,7 @@
           <li><a href="why-us.html">ليش شِ هيلثي؟ والأهداف</a></li>
           <li><a href="how-it-works.html">كيف بنشتغل والتوصيل</a></li>
           <li><a href="reviews-faq.html">آراء العملاء والأسئلة الشائعة</a></li>
+          <li><a href="admin.html">لوحة الإدارة</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -358,16 +359,13 @@
           <div class="step-circle">1</div><span class="step-label">الاشتراك</span>
         </div>
         <div class="step-indicator" data-step="2">
-          <div class="step-circle">2</div><span class="step-label">الوجبات</span>
+          <div class="step-circle">2</div><span class="step-label">البيانات</span>
         </div>
         <div class="step-indicator" data-step="3">
-          <div class="step-circle">3</div><span class="step-label">البيانات</span>
+          <div class="step-circle">3</div><span class="step-label">الدفع</span>
         </div>
         <div class="step-indicator" data-step="4">
-          <div class="step-circle">4</div><span class="step-label">الدفع</span>
-        </div>
-        <div class="step-indicator" data-step="5">
-          <div class="step-circle">5</div><span class="step-label">التأكيد</span>
+          <div class="step-circle">4</div><span class="step-label">التأكيد</span>
         </div>
       </div>
       <div class="modal-body">
@@ -376,12 +374,8 @@
           <div class="modal-plans-list" id="modal-plans-list-container"></div>
         </div>
         <div class="checkout-step-panel" data-step="2">
-          <h4 style="font-size: 1.15rem; margin-bottom: 6px;">الخطوة 2: اختار وجباتك المفضلة</h4>
-          <div class="meals-counter-bar" id="modal-meals-counter-bar"></div>
-          <div class="meals-selection-grid" id="modal-meals-grid"></div>
-        </div>
-        <div class="checkout-step-panel" data-step="3">
-          <h4 style="font-size: 1.15rem; margin-bottom: 6px;">الخطوة 3: بيانات التوصيل والتواصل</h4>
+          <h4 style="font-size: 1.15rem; margin-bottom: 6px;">الخطوة 2: بيانات التوصيل والتواصل</h4>
+          <p class="js-sub-delivery-note" style="font-size: 0.86rem; color: var(--fresh-green); font-weight: 700; margin-bottom: 8px;">تختلف رسوم توصيل الاشتراكات عن توصيل الطلبات المباشرة وتُحسب حسب المنطقة.</p>
           <div class="lead-form-grid" style="margin-top: 10px;">
             <div><label for="cust-name" class="form-label">الاسم الكامل *</label><input type="text" id="cust-name"
                 class="form-input" placeholder="اسمك الكريم" required></div>
@@ -390,15 +384,15 @@
             <div><label for="cust-area" class="form-label">المنطقة في عمّان *</label><select id="cust-area"
                 class="form-select" required>
                 <option value="">-- اختار منطقتك --</option>
-              </select></div>
+              </select><div id="sub-area-fee-hint" style="font-size: 0.8rem; color: var(--fresh-green); font-weight: 700; margin-top: 4px;"></div></div>
             <div><label for="cust-address" class="form-label">العنوان بالتفصيل *</label><input type="text"
                 id="cust-address" class="form-input" placeholder="اسم الشارع، البناية، رقم الشقة"></div>
             <div class="form-group-full"><label for="cust-notes" class="form-label">ملاحظات التوصيل أو
                 الحساسية</label><textarea id="cust-notes" class="form-textarea" rows="2"></textarea></div>
           </div>
         </div>
-        <div class="checkout-step-panel" data-step="4">
-          <h4 style="font-size: 1.15rem; margin-bottom: 6px;">الخطوة 4: طريقة الدفع</h4>
+        <div class="checkout-step-panel" data-step="3">
+          <h4 style="font-size: 1.15rem; margin-bottom: 6px;">الخطوة 3: طريقة الدفع</h4>
           <div class="payment-options-list">
             <label class="payment-option-row selected"><input type="radio" name="payment_choice" value="cod"
                 class="payment-radio" checked>
@@ -430,7 +424,7 @@
             </label>
           </div>
         </div>
-        <div class="checkout-step-panel" data-step="5">
+        <div class="checkout-step-panel" data-step="4">
           <div class="order-success-box">
             <div class="success-icon-animated">✓</div>
             <h3 style="font-size: 1.5rem; margin-bottom: 6px;">تم تسجيل طلب الاشتراك بنجاح!</h3>
@@ -443,10 +437,14 @@
       </div>
       <div class="modal-footer"><button type="button" class="btn btn-secondary btn-sm" id="modal-prev-btn"
           style="display: none;">→ السابق</button><button type="button" class="btn btn-primary btn-sm"
-          id="modal-next-btn">المتابعة لاختيار الوجبات ←</button></div>
+          id="modal-next-btn">المتابعة لبيانات التوصيل ←</button></div>
     </div>
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-client.js"></script>
   <script src="menu-data.js"></script>
   <script src="pricing-config.js"></script>
   <script src="index.js"></script>
