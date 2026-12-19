@@ -6027,3 +6027,35 @@ button, input, select, textarea {
   padding: 28px;
   background: var(--bg-soft);
 }
+
+.cart-carb-picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--lime-subtle);
+  border: 1px solid rgba(76, 175, 80, 0.25);
+}
+
+.cart-carb-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  white-space: nowrap;
+}
+
+.cart-carb-select {
+  flex: 1;
+  min-width: 120px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-light);
+  background: #FFFFFF;
+  color: var(--text-dark);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-family: inherit;
+}

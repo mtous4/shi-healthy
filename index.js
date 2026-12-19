@@ -48,7 +48,51 @@ document.addEventListener('DOMContentLoaded', () => {
   function formatLineLabelHtml(line) {
     const catHtml = line.categoryAr ? ` <small style="color: var(--text-muted);">(${escapeHtml(line.categoryAr)})</small>` : '';
     const sizeHtml = line.sizeCode !== 'S' && line.sizeLabel ? ` <small>(${escapeHtml(line.sizeLabel)})</small>` : '';
-    return `<strong class="font-en">${escapeHtml(line.name)}</strong>${catHtml}${sizeHtml}`;
+    const carbHtml = line.selectedCarb ? ` <small style="color: var(--fresh-green); font-weight: 700;">• كارب: ${escapeHtml(line.selectedCarb)}</small>` : '';
+    return `<strong class="font-en">${escapeHtml(line.name)}</strong>${catHtml}${sizeHtml}${carbHtml}`;
+  }
+
+  const CARB_ARABIC_HINTS = {
+    'White Rice': 'أرز أبيض',
+    'White Rice With Vegetables': 'أرز بالخضار',
+    'Freekeh': 'فريكة',
+    'Groats (Jareesh)': 'جريش',
+    'Grilled Potato': 'بطاطا مشوية',
+    'Mashed Potatoes': 'بطاطا مهروسة',
+    'Mashed Potato & Beetroot': 'مهروسة بالشمندر',
+    'Mashed Potato & Cheese': 'مهروسة بالجبن',
+    'Herbed Mashed Potato': 'مهروسة بالأعشاب',
+    'Greek Mashed Potatoes': 'مهروسة يونانية',
+    'Brown Toast': 'توست أسمر',
+    'Sauteed Vegetables': 'خضار سوتيه',
+    'Side Green Salad': 'سلطة خضراء'
+  };
+
+  function getFreeMealCarbChoices() {
+    const rawCarbs = MENU_ITEMS.filter(c =>
+      c.categoryId === 'carbs' &&
+      c.isAvailable !== false &&
+      c.id !== 'menu_250' &&
+      c.id !== 'menu_251'
+    );
+    const whiteRice = rawCarbs.find(c => c.id === 'menu_248' || c.name === 'White Rice');
+    const others = rawCarbs.filter(c => c !== whiteRice);
+    const ordered = whiteRice ? [whiteRice, ...others] : others;
+
+    const list = ordered.map(c => {
+      const arHint = CARB_ARABIC_HINTS[c.name] ? ` (${CARB_ARABIC_HINTS[c.name]})` : '';
+      return `${c.name}${arHint}`;
+    });
+    if (list.length === 0) {
+      list.push('White Rice (أرز أبيض)', 'Freekeh (فريكة)', 'Grilled Potato (بطاطا مشوية)', 'Mashed Potatoes (بطاطا مهروسة)');
+    }
+    list.push('بدون كارب');
+    return list;
+  }
+
+  function getDefaultCarbLabel() {
+    const choices = getFreeMealCarbChoices();
+    return choices[0] || 'White Rice (أرز أبيض)';
   }
 
   // Amman Delivery Areas & Subscription Plans (from shared pricing-config.js)
@@ -263,7 +307,17 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const raw = localStorage.getItem(CART_STORAGE_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
+      if (!Array.isArray(parsed)) return [];
+      const fallbackCarb = getDefaultCarbLabel();
+      return parsed.map(line => {
+        const item = itemById[line.itemId];
+        const supportsCarb = Boolean(line.supportsCarb || (item && item.supportsCarb));
+        return {
+          ...line,
+          supportsCarb,
+          selectedCarb: supportsCarb ? (line.selectedCarb || fallbackCarb) : ''
+        };
+      });
     } catch {
       return [];
     }
@@ -295,16 +349,26 @@ document.addEventListener('DOMContentLoaded', () => {
     return found ? found.qty : 0;
   }
 
-  function addToCart(itemId, sizeCode, qtyToAdd = 1, customNote = '') {
+  function addToCart(itemId, sizeCode, qtyToAdd = 1, customNote = '', chosenCarb = null) {
     const item = itemById[itemId];
     if (!item || !item.sizes || !item.sizes.length) return;
     const count = Math.max(1, parseInt(qtyToAdd, 10) || 1);
     const sizeObj = item.sizes.find(s => s.code === sizeCode) || item.sizes[0];
     const cartKey = `${item.id}__${sizeObj.code}`;
+    const supportsCarb = Boolean(item.supportsCarb);
+    const resolvedCarb = supportsCarb
+      ? (chosenCarb !== null && chosenCarb !== undefined ? chosenCarb : getDefaultCarbLabel())
+      : '';
 
     const existing = cart.find(line => line.cartKey === cartKey);
     if (existing) {
       existing.qty += count;
+      existing.supportsCarb = supportsCarb;
+      if (supportsCarb && chosenCarb !== null && chosenCarb !== undefined) {
+        existing.selectedCarb = chosenCarb;
+      } else if (supportsCarb && !existing.selectedCarb) {
+        existing.selectedCarb = getDefaultCarbLabel();
+      }
       if (customNote) {
         existing.note = customNote;
       }
@@ -318,13 +382,24 @@ document.addEventListener('DOMContentLoaded', () => {
         sizeLabel: sizeObj.label,
         price: sizeObj.price,
         qty: count,
-        note: customNote || ''
+        note: customNote || '',
+        supportsCarb,
+        selectedCarb: resolvedCarb
       });
     }
     saveCart();
     syncAllCartUI();
     const sizeToast = sizeObj.code !== 'S' ? ` (${sizeObj.label})` : '';
     showToast(`تمت إضافة ${item.name}${sizeToast} للسلة`);
+  }
+
+  function updateCartCarb(cartKey, carbValue) {
+    const line = cart.find(l => l.cartKey === cartKey);
+    if (line) {
+      line.selectedCarb = carbValue;
+      saveCart();
+      syncAllCartUI();
+    }
   }
 
   function updateCartQty(cartKey, delta) {
@@ -771,11 +846,12 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="summary-row total"><span>${deliveryInfo.isConfirmed && deliveryInfo.fee > 0 ? 'المجموع شامل التوصيل:' : 'المجموع للوجبات:'}</span><span>${formatJD(totalAmount)}</span></div>
       `;
 
-      // Format WhatsApp & Copy text (includes full name + category type)
-      const itemsTextLines = snapshot.map(line =>
-        `• ${line.name} (${line.categoryAr || ''})${formatSizeSuffix(line)} × ${line.qty} = ${(line.price * line.qty).toFixed(2)} د.أ` +
-        (line.note ? ` (ملاحظة: ${line.note})` : '')
-      ).join('\n');
+      // Format WhatsApp & Copy text (includes full name + category type + included carb)
+      const itemsTextLines = snapshot.map(line => {
+        const carbPart = line.selectedCarb ? ` [كارب: ${line.selectedCarb}]` : '';
+        return `• ${line.name} (${line.categoryAr || ''})${formatSizeSuffix(line)}${carbPart} × ${line.qty} = ${(line.price * line.qty).toFixed(2)} د.أ` +
+          (line.note ? ` (ملاحظة: ${line.note})` : '');
+      }).join('\n');
 
       lastReceiptText =
         `مرحباً مطبخ شِ هيلثي، طلب جديد من الموقع (#${orderId}):\n` +
@@ -852,28 +928,45 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
     }
 
-    return cart.map(line => `
-      <div class="cart-line-item" data-cart-key="${escapeHtml(line.cartKey)}">
-        <div class="cart-line-top">
-          <div>
-            <div class="cart-line-title">${escapeHtml(line.name)}</div>
-            <span class="cart-line-size">${escapeHtml(line.categoryAr || '')}${line.sizeCode !== 'S' ? ` • ${escapeHtml(line.sizeLabel)}` : ''} • ${formatJD(line.price)}</span>
+    const carbChoices = getFreeMealCarbChoices();
+
+    return cart.map(line => {
+      const supportsCarb = Boolean(line.supportsCarb || itemById[line.itemId]?.supportsCarb);
+      const activeCarb = line.selectedCarb || carbChoices[0];
+      const carbOptions = carbChoices.includes(activeCarb) ? carbChoices : [activeCarb, ...carbChoices];
+      const carbPickerHtml = supportsCarb
+        ? `<div class="cart-carb-picker-row">
+            <label class="cart-carb-label">الكارب (شامل الوجبة):</label>
+            <select class="cart-carb-select" data-carb-key="${escapeHtml(line.cartKey)}">
+              ${carbOptions.map(c => `<option value="${escapeHtml(c)}" ${c === activeCarb ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+            </select>
+          </div>`
+        : '';
+
+      return `
+        <div class="cart-line-item" data-cart-key="${escapeHtml(line.cartKey)}">
+          <div class="cart-line-top">
+            <div>
+              <div class="cart-line-title">${escapeHtml(line.name)}</div>
+              <span class="cart-line-size">${escapeHtml(line.categoryAr || '')}${line.sizeCode !== 'S' ? ` • ${escapeHtml(line.sizeLabel)}` : ''} • ${formatJD(line.price)}</span>
+            </div>
+            <button type="button" class="cart-line-remove" data-remove-key="${escapeHtml(line.cartKey)}">حذف</button>
           </div>
-          <button type="button" class="cart-line-remove" data-remove-key="${escapeHtml(line.cartKey)}">حذف</button>
-        </div>
-        <div class="cart-line-controls">
-          <div class="inline-qty-stepper">
-            <button type="button" class="inline-qty-btn cart-qty-minus" data-key="${escapeHtml(line.cartKey)}">−</button>
-            <span class="inline-qty-val">${line.qty}</span>
-            <button type="button" class="inline-qty-btn cart-qty-plus" data-key="${escapeHtml(line.cartKey)}">+</button>
+          ${carbPickerHtml}
+          <div class="cart-line-controls">
+            <div class="inline-qty-stepper">
+              <button type="button" class="inline-qty-btn cart-qty-minus" data-key="${escapeHtml(line.cartKey)}">−</button>
+              <span class="inline-qty-val">${line.qty}</span>
+              <button type="button" class="inline-qty-btn cart-qty-plus" data-key="${escapeHtml(line.cartKey)}">+</button>
+            </div>
+            <span class="cart-line-price">${formatJD(line.price * line.qty)}</span>
           </div>
-          <span class="cart-line-price">${formatJD(line.price * line.qty)}</span>
+          <input type="text" class="cart-item-note-input" data-note-key="${escapeHtml(line.cartKey)}"
+            value="${escapeHtml(line.note)}"
+            placeholder="ملاحظة للصنف (مثال: بدون بصل، الصوص على جنب...)">
         </div>
-        <input type="text" class="cart-item-note-input" data-note-key="${escapeHtml(line.cartKey)}"
-          value="${escapeHtml(line.note)}"
-          placeholder="ملاحظة للصنف (مثال: بدون بصل، الصوص على جنب...)">
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
   function bindCartLineEvents(container) {
@@ -890,6 +983,11 @@ document.addEventListener('DOMContentLoaded', () => {
         cart = cart.filter(l => l.cartKey !== key);
         saveCart();
         syncAllCartUI();
+      });
+    });
+    container.querySelectorAll('.cart-carb-select').forEach(sel => {
+      sel.addEventListener('change', () => {
+        updateCartCarb(sel.getAttribute('data-carb-key'), sel.value);
       });
     });
     container.querySelectorAll('[data-note-key]').forEach(input => {
@@ -914,35 +1012,9 @@ document.addEventListener('DOMContentLoaded', () => {
     body.innerHTML = renderCartLinesHtml();
     bindCartLineEvents(body);
 
-    // Quick Carb Alternatives Upsell (real carbs items from menu)
     if (upsell) {
-      const carbIds = ['menu_248', 'menu_239', 'menu_241', 'menu_240', 'menu_242', 'menu_238', 'menu_247', 'menu_246'];
-      const upsellItems = carbIds
-        .map(id => itemById[id])
-        .filter(item => item && item.isAvailable !== false && item.sizes && item.sizes.length);
-      if (upsellItems.length > 0) {
-        upsell.style.display = 'block';
-        upsell.innerHTML = `
-          <div class="cart-upsell-title">شو نوع الكارب اللي بتحبه بدل الرز؟ أضف مع طلبك:</div>
-          <div class="cart-upsell-list">
-            ${upsellItems.map(item => `
-              <button type="button" class="cart-upsell-chip" data-upsell-id="${item.id}">
-                <span class="font-en" style="font-weight:700;">${escapeHtml(item.name)}</span>
-                <strong style="color:var(--fresh-green);">+ ${formatJD(item.sizes[0].price)}</strong>
-              </button>
-            `).join('')}
-          </div>
-        `;
-        upsell.querySelectorAll('[data-upsell-id]').forEach(chip => {
-          chip.addEventListener('click', () => {
-            const id = chip.getAttribute('data-upsell-id');
-            const item = itemById[id];
-            if (item) addToCart(id, item.sizes[0].code);
-          });
-        });
-      } else {
-        upsell.style.display = 'none';
-      }
+      upsell.style.display = 'none';
+      upsell.innerHTML = '';
     }
 
     if (cart.length === 0) {
@@ -1104,11 +1176,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeMealModalItemId = null;
   let mealModalSizeCode = 'S';
   let mealModalQty = 1;
-  let mealModalCarbId = '';
-
-  function getCarbOptionItems() {
-    return MENU_ITEMS.filter(c => c.categoryId === 'carbs' && c.isAvailable !== false && c.sizes && c.sizes.length);
-  }
+  let mealModalCarbValue = '';
 
   function createMenuItemCardHtml(item, showCategoryTag = false) {
     const activeSizeCode = selectedSizeByItem[item.id] || item.sizes[0].code;
@@ -1195,7 +1263,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
 
           <div class="meal-modal-section" id="meal-modal-carbs-wrap" style="display: none;">
-            <div class="meal-modal-label">إضافة كارب مع الوجبة (اختياري • بسعر المنيو)</div>
+            <div class="meal-modal-label">اختر نوع الكارب المرافق (مجاناً • شامل الوجبة)</div>
             <div id="meal-modal-carbs" class="meal-modal-carbs-grid"></div>
           </div>
 
@@ -1241,15 +1309,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!activeMealModalItemId) return;
       const item = itemById[activeMealModalItemId];
       const baseNote = (document.getElementById('meal-modal-note')?.value || '').trim();
-      const carbItem = mealModalCarbId ? itemById[mealModalCarbId] : null;
-      const combinedNote = carbItem
-        ? [baseNote, `مع كارب: ${carbItem.name}`].filter(Boolean).join(' • ')
-        : baseNote;
+      const chosenCarb = item && item.supportsCarb ? (mealModalCarbValue || getDefaultCarbLabel()) : null;
 
-      addToCart(activeMealModalItemId, mealModalSizeCode, mealModalQty, combinedNote);
-      if (carbItem && carbItem.sizes && carbItem.sizes.length) {
-        addToCart(carbItem.id, carbItem.sizes[0].code, mealModalQty, item ? `كارب مع وجبة: ${item.name}` : '');
-      }
+      addToCart(activeMealModalItemId, mealModalSizeCode, mealModalQty, baseNote, chosenCarb);
       closeMealDetailModal();
     });
 
@@ -1260,12 +1322,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const item = itemById[activeMealModalItemId];
     if (!item) return;
     const sizeObj = item.sizes.find(s => s.code === mealModalSizeCode) || item.sizes[0];
-    const carbItem = mealModalCarbId ? itemById[mealModalCarbId] : null;
-    const carbUnitPrice = carbItem && carbItem.sizes && carbItem.sizes[0] ? carbItem.sizes[0].price : 0;
 
     document.getElementById('meal-modal-qty-val').textContent = mealModalQty;
     const addBtn = document.getElementById('meal-modal-add-btn');
-    const total = (sizeObj.price + carbUnitPrice) * mealModalQty;
+    const total = sizeObj.price * mealModalQty;
     addBtn.textContent = `+ أضف إلى السلة • ${formatJD(total)}`;
 
     const sizesWrap = document.getElementById('meal-modal-sizes-wrap');
@@ -1297,24 +1357,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const carbsWrap = document.getElementById('meal-modal-carbs-wrap');
     const carbsEl = document.getElementById('meal-modal-carbs');
     if (carbsWrap && carbsEl) {
-      const carbOptions = getCarbOptionItems();
-      if (item.supportsCarb && carbOptions.length > 0) {
+      const carbChoices = getFreeMealCarbChoices();
+      if (item.supportsCarb && carbChoices.length > 0) {
+        if (!mealModalCarbValue) mealModalCarbValue = carbChoices[0];
         carbsWrap.style.display = 'block';
-        carbsEl.innerHTML = `
-          <button type="button" class="carb-chip-btn ${mealModalCarbId === '' ? 'selected' : ''}" data-carb-id="">
-            <span>بدون كارب إضافي</span>
-            <strong>0.00 د.أ</strong>
-          </button>
-        ` + carbOptions.map(c => `
-          <button type="button" class="carb-chip-btn ${mealModalCarbId === c.id ? 'selected' : ''}" data-carb-id="${c.id}">
-            <span class="font-en">${escapeHtml(c.name)}</span>
-            <strong>+ ${c.sizes[0].price.toFixed(2)} د.أ</strong>
+        carbsEl.innerHTML = carbChoices.map((label, idx) => `
+          <button type="button" class="carb-chip-btn ${mealModalCarbValue === label ? 'selected' : ''}" data-carb-label="${escapeHtml(label)}">
+            <span class="font-en">${escapeHtml(label)}</span>
+            <strong>${idx === 0 ? 'الافتراضي • شامل الوجبة' : 'مجاناً • شامل الوجبة'}</strong>
           </button>
         `).join('');
 
         carbsEl.querySelectorAll('.carb-chip-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            mealModalCarbId = btn.getAttribute('data-carb-id') || '';
+            mealModalCarbValue = btn.getAttribute('data-carb-label') || carbChoices[0];
             syncMealModalState();
           });
         });
@@ -1333,7 +1389,10 @@ document.addEventListener('DOMContentLoaded', () => {
     activeMealModalItemId = item.id;
     mealModalSizeCode = selectedSizeByItem[item.id] || item.sizes[0].code;
     mealModalQty = 1;
-    mealModalCarbId = '';
+    const existingForModal = cart.find(l => l.cartKey === `${item.id}__${mealModalSizeCode}`);
+    mealModalCarbValue = item.supportsCarb
+      ? (existingForModal?.selectedCarb || getDefaultCarbLabel())
+      : '';
 
     const imgEl = document.getElementById('meal-modal-img');
     if (item.img) {

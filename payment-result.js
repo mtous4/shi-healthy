@@ -66,7 +66,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       const itemsLines = (pending.items || []).map(line => {
         const catPart = line.categoryAr ? ` (${line.categoryAr})` : '';
         const sizePart = line.sizeCode !== 'S' && line.sizeLabel ? ` [${line.sizeLabel}]` : '';
-        return `• ${line.name}${catPart}${sizePart} × ${line.qty} = ${(line.price * line.qty).toFixed(2)} د.أ` +
+        const carbPart = line.selectedCarb ? ` [كارب: ${line.selectedCarb}]` : '';
+        return `• ${line.name}${catPart}${sizePart}${carbPart} × ${line.qty} = ${(line.price * line.qty).toFixed(2)} د.أ` +
           (line.note ? ` (ملاحظة: ${line.note})` : '');
       }).join('\n');
 
@@ -176,6 +177,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <strong class="font-en">${escapeHtml(line.name)}</strong>
             ${line.categoryAr ? `<small style="color: var(--text-muted);">(${escapeHtml(line.categoryAr)})</small>` : ''}
             ${line.sizeCode !== 'S' && line.sizeLabel ? `<small>(${escapeHtml(line.sizeLabel)})</small>` : ''}
+            ${line.selectedCarb ? `<small style="color: var(--fresh-green); font-weight: 700;">• كارب: ${escapeHtml(line.selectedCarb)}</small>` : ''}
             × ${line.qty}
           </span>
           <strong class="num-tabular">${formatJD(line.price * line.qty)}</strong>

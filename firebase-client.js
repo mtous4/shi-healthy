@@ -195,17 +195,22 @@
     if (!fb || !fb.db) return null;
     try {
       const docId = payload.orderNumber || payload.orderId || ('WEB-' + Date.now());
-      const items = (payload.items || []).map(item => ({
-        mealId: item.itemId || '',
-        mealName: `${item.name || ''} (${item.categoryAr || ''})`,
-        rawName: item.name || '',
-        categoryAr: item.categoryAr || '',
-        sizeCode: item.sizeCode || 'S',
-        sizeLabel: item.sizeLabel || '',
-        quantity: Number(item.qty || item.quantity || 1),
-        price: Number(item.unitPrice || item.price || 0),
-        notes: item.notes || ''
-      }));
+      const items = (payload.items || []).map(item => {
+        const carbNote = item.selectedCarb ? `كارب: ${item.selectedCarb}` : '';
+        const userNote = String(item.notes || item.note || '').trim();
+        return {
+          mealId: item.itemId || '',
+          mealName: `${item.name || ''} (${item.categoryAr || ''})`,
+          rawName: item.name || '',
+          categoryAr: item.categoryAr || '',
+          sizeCode: item.sizeCode || 'S',
+          sizeLabel: item.sizeLabel || '',
+          selectedCarb: item.selectedCarb || '',
+          quantity: Number(item.qty || item.quantity || 1),
+          price: Number(item.unitPrice || item.price || 0),
+          notes: [carbNote, userNote].filter(Boolean).join(' • ')
+        };
+      });
 
       const docData = {
         orderNumber: docId,
